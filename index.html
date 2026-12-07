@@ -1,145 +1,117 @@
+<!--
+  ════════════════════════════════════════════════════════════
+  2Hs SUBPORTAL (Bazi (ii) Ran · Bazi (iii) Yuri) — SPGo PORTAL — DESIGN SYSTEM RULES FOR CLAUDE
+  ════════════════════════════════════════════════════════════
+  Independent app (repo Go5.2Hs). Part of the SPGo design system, sibling of GYO, Kosame DSS and Kami.
+  Shared design (colours, fonts, buttons, pop-ups, date picker, header, footer):
+    https://spgo5.github.io/Go5.SHARED/spgo-core.css   spgo-core.js   spgo-extras.js
+  Shared settings you can edit as txt files (Go5.SHARED): header.txt, footer.txt, footer-logos.txt, textcolors.txt, hanviet.txt
+
+  RULES:
+  1. PRESSABLE BUTTONS follow the shared rule in spgo-core.css (class "sp-btn": glow + slight pop on hover/press).
+     Do NOT restyle buttons locally unless the owner asks. An app may only OVERRIDE the colours (--btn-bg, --btn-fg, --btn-border, --btn-glow),
+     and every override MUST carry a comment  "OVERRIDE of the shared pressable-button rule".
+     Override in this page (2Hs only): the 2Hs number buttons (.hs-btn) — their colour follows the number band (1-10, 11-20 … 91-100).
+  2. DATE PICKER = SPGo.datePicker (shared): [📅] [Day] [Month] [Year] + monthly calendar pop-up. Never build a local one.
+  3. HEADER = <div class="sp-header"> (app name, logo, section) — sizes/fonts from Go5.SHARED/header.txt, texts/logo from app-header.txt.
+     FOOTER = <div class="sp-footer" data-stat="visits_2hs"> — texts/sizes/logo pool from footer.txt / footer-logos.txt.
+  4. POP-UP = shared .sp-pop / .sp-pop-card / .sp-pop-x (X at the top right).
+  5. NEVER redeclare spgo-core.js globals with let/const/var. Assign only. (Redeclaring causes SyntaxError, crashes login.)
+  6. NEVER call updateProfileCorner() inside a portal's setHomeState() override.
+  7. All Chinese text uses the shared font var(--font-han). Warnings in text use var(--color-warning). Buttons are never red.
+
+  TXT FILES NEXT TO THIS PAGE (edit these, not the html):
+  - app-header.txt : name | logo | sub | logo-scale  — what the standard header shows (also the name / logo on the splash).
+  - splashes.txt   : splash picture pool, one DIRECT image link per line. EMPTY = a solid colour background (no picture).
+  - links.txt      : the web addresses and the pictures used on the pages (Super Portal, the two 2Hs sites, the four icons).
+                     A line that is empty hides that picture. A line that is missing uses the built-in address.
+  - Backend: two Apps Script web apps (HS_ID_SCRIPT = ID code lookup + directory, HS_BAZI_SCRIPT = date of birth → Bazi + 2Hs number).
+  - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.2Hs/index.html  to
+    "Authorized redirect URIs" in Google Cloud Console.
+  - Visit counter uses Stats sheet key "visits_2hs" (already in use).
+  - The orchid / moth pictures only decorate the pages; the colour of each 2Hs button is a code (number band) and stays as it is.
+  ════════════════════════════════════════════════════════════
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#000073">
-<title>2Hs Subportal · SPGo</title>
-<meta property="og:title" content="2Hs Subportal · SPGo">
-<meta property="og:description" content="Find your 2Hs — Bazi (ii) Ran & Bazi (iii) Yuri lookup portal.">
-<meta property="og:image" content="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png">
-<meta property="og:type" content="website">
-<link rel="icon" type="image/png" href="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png">
-<link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+TC:wght@300;400&family=Aleo:wght@300;400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://spgo5.github.io/Go5.SHARED/spgo-core.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <meta name="theme-color" content="#00004a">
+  <link rel="manifest" href="manifest.json">
+  <title>2Hs Subportal · SPGo</title>
+  <meta name="apple-mobile-web-app-title" content="2Hs Subportal">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="2Hs Subportal">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300&family=Klee+One&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Corinthia&display=swap" rel="stylesheet">
+  <meta property="og:title" content="2Hs Subportal · SPGo">
+  <meta property="og:description" content="Find your 2Hs — Bazi (ii) Ran & Bazi (iii) Yuri lookup portal.">
+  <meta property="og:image" content="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png">
+  <link rel="stylesheet" href="https://spgo5.github.io/Go5.SHARED/spgo-core.css">
 <style>
-/* ============================================================
-   RESET & VARIABLES
-   ============================================================ */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-button:active, [onclick]:active { opacity: 0.75 !important; transform: scale(0.96) !important; transition: opacity 0.08s, transform 0.08s !important; }
+/* ── 2Hs-specific CSS only (everything else is shared) ── */
+#logout-popup button.btn-blue { border-color: rgba(0,191,255,0.4); color: rgba(0,191,255,0.85); }
 
-:root {
-  --navy: #000073;
-  --navy-dark: #00004a;
-  --sky: #00BFFF;
-  --white: #ffffff;
-  --dim: rgba(255,255,255,0.12);
-  --dim2: rgba(255,255,255,0.06);
-  --border: rgba(0,191,255,0.25);
-  --border-dim: rgba(255,255,255,0.08);
-  --text: #ffffff;
-  --text-mid: rgba(255,255,255,0.5);
-  --text-dim: rgba(255,255,255,0.35);
-  --red: #ff0000;
-  --green: #00cc44;
-  --gold: #FFD700;
-  --pink: #F3ABB6;
-  --purple: #E0B0FF;
-}
+#screen-hs-login { background: linear-gradient(180deg, #000073 0%, #00004a 100%); justify-content: center; padding: 40px 24px; text-align: center; }
+.hs-wrap { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
+.hs-icon { width: 70px; height: 70px; object-fit: contain; margin: 0 0 18px; }
+.hs-label { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.45); display: block; margin-bottom: 8px; width: 100%; }
+.hs-note { font-family: 'Crimson Pro', serif; font-size: 14px; font-style: italic; color: rgba(255,255,255,0.45); margin: 0 0 14px; width: 100%; }
+.hs-warn { font-family: 'Crimson Pro', serif; font-size: 15px; line-height: 1.4; color: var(--color-warning); text-align: center; margin: 4px 0 20px; width: 100%; }
+.hs-error { font-family: 'Crimson Pro', serif; font-size: 15px; color: #ff8a80; text-align: center; display: none; margin: 0 0 12px; width: 100%; }
+.han { font-family: var(--font-han); }
 
-html, body {
-  font-family: 'Crimson Pro', Georgia, serif;
-  background: var(--navy);
-  color: var(--text);
-  min-height: 100dvh;
-  overflow-x: hidden;
-  font-size: 16px;
-}
+/* ID code + filter fields (same look as the shared date-picker fields) */
+.hs-input { width: 100%; padding: 16px 18px; font-size: 22px; font-family: 'Cinzel', serif; letter-spacing: 0.15em; border-radius: 10px; border: 1px solid rgba(0,191,255,0.3); background: rgba(0,0,0,0.35); color: #ffffff; text-align: center; outline: none; margin-bottom: 18px; -webkit-appearance: none; appearance: none; }
+.hs-input--id { text-transform: uppercase; }
+.hs-input--filter { font-size: 16px; letter-spacing: 0.06em; text-align: left; }
+.hs-input::placeholder { color: rgba(255,255,255,0.3); }
 
-/* Profile pic top-right */
-#profile-corner {
-  position: fixed; top: 12px; right: 14px; z-index: 9999;
-  display: none; flex-direction: column; align-items: center;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-#profile-corner img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(0,191,255,0.5); box-shadow: 0 0 10px rgba(0,191,255,0.3); }
-#profile-corner img.flower-pic { border-radius: 0; border: none; background: transparent; object-fit: contain; box-shadow: none; filter: drop-shadow(0 0 6px rgba(0,191,255,0.7)) drop-shadow(0 0 14px rgba(0,191,255,0.4)); width: 42px; height: 42px; }
-#profile-corner-code { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 0.08em; color: rgba(0,191,255,0.7); margin-top: 3px; max-width: 50px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Logout popup */
-#logout-popup { position: fixed; top: 60px; right: 10px; z-index: 9999; background: rgba(0,0,60,0.97); border: 1px solid rgba(0,191,255,0.35); border-radius: 12px; padding: 14px 18px; display: none; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); min-width: 160px; }
-#logout-popup button { background: none; border: 1px solid rgba(255,80,80,0.5); color: rgba(255,150,150,0.9); font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.1em; padding: 10px 14px; border-radius: 8px; cursor: pointer; text-align: left; }
-#logout-popup button:active { opacity: 0.7; }
-
-/* ============================================================
-   SCREEN SYSTEM
-   ============================================================ */
-.screen { display: none; flex-direction: column; align-items: center; min-height: 100dvh; padding: 0 20px 60px; background: radial-gradient(ellipse at 50% 20%, rgba(0,191,255,0.12) 0%, transparent 65%), linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%); animation: fadeIn 0.35s ease; }
-.screen.active { display: flex; }
-
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes verifyPulse { 0%,100% { opacity:0.7; transform:scale(1); filter:drop-shadow(0 0 14px rgba(0,191,255,0.5)); } 50% { opacity:1; transform:scale(1.08); filter:drop-shadow(0 0 28px rgba(0,191,255,0.9)); } }
-@keyframes dotsAnim { 0% { content:''; } 25% { content:'.'; } 50% { content:'..'; } 75% { content:'...'; } }
-#verify-text::after { content:''; animation: dotsAnim 1.2s steps(4,end) infinite; }
-@keyframes haircutGlowBlob { 0%,100% { filter: drop-shadow(0 0 6px rgba(204,255,0,0.9)) drop-shadow(0 0 20px rgba(204,255,0,0.5)); transform: scale(1); } 50% { filter: drop-shadow(0 0 18px rgba(204,255,0,1)) drop-shadow(0 0 40px rgba(204,255,0,0.7)); transform: scale(1.07); } }
-@keyframes haircutPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-.sp-loading { font-family: 'Crimson Pro', serif !important; font-style: italic !important; font-size: 15px !important; color: #ccff00 !important; animation: haircutPulse 1.2s ease-in-out infinite !important; text-align: center; }
-.sp-loading-img { animation: haircutGlowBlob 1.6s ease-in-out infinite !important; }
-
-/* ============================================================
-   SHARED COMPONENTS
-   ============================================================ */
-.site-label { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.2em; color: rgba(255,255,255,0.4); margin: 32px 0 20px; text-align: center; }
-.logo-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 12px; }
-.logo-wrap img { width: 80px; height: 80px; object-fit: contain; margin-bottom: 14px; filter: drop-shadow(0 0 18px rgba(0,191,255,0.5)); }
-.inner-header { width: 100%; max-width: 520px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 20px 0 16px; margin-bottom: 24px; }
-.back-btn { background: none; border: none; color: var(--sky); font-size: 26px; cursor: pointer; padding: 0 6px 0 0; flex-shrink: 0; line-height: 1; }
-.inner-title { font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.15em; color: rgba(255,255,255,0.7); text-transform: uppercase; flex: 1; }
-
-/* ← Back to Super Portal link */
-.back-to-portal { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.12em; color: rgba(0,191,255,0.6); text-align: center; margin-top: 28px; cursor: pointer; }
-.back-to-portal:active { opacity: 0.6; }
-
-/* CARDS */
-.cards { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
-.card { background: var(--dim); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 16px; cursor: pointer; transition: background 0.25s, border-color 0.25s, transform 0.15s; -webkit-user-select: none; user-select: none; text-decoration: none; color: inherit; }
-.card:active { transform: scale(0.97); background: rgba(0,191,255,0.12); border-color: var(--sky); }
-.card-icon { width: 48px; flex-shrink: 0; text-align: center; font-size: 28px; }
-.card-icon img { width: 42px; height: 42px; object-fit: contain; display: block; margin: 0 auto; }
-.card-text { flex: 1; }
-.card-title { font-family: 'Cinzel', serif; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: var(--sky); margin-bottom: 3px; }
-.card-desc { font-size: 13px; color: rgba(255,255,255,0.5); }
-.card-arrow { color: var(--sky); font-size: 20px; flex-shrink: 0; }
-
-/* BUTTONS */
-.btn-primary { width: 75%; height: 56px; border-radius: 12px; background: var(--sky); color: var(--navy); border: none; font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700; letter-spacing: 0.1em; cursor: pointer; transition: opacity 0.15s, transform 0.1s; }
-.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-
-/* 2Hs SPECIFIC STYLES */
-.hs-btn { display: flex; align-items: center; gap: 16px; border-radius: 16px; padding: 14px 20px; cursor: pointer; text-decoration: none; transition: opacity 0.15s; width: 100%; max-width: 420px; }
-.hs-btn:active { opacity: 0.75; }
+/* 2Hs number buttons.  OVERRIDE of the shared pressable-button rule (2Hs only): colours follow the number band (set in JS: --btn-bg / --btn-fg / --btn-glow) */
+.hs-btn { display: flex; align-items: center; gap: 16px; padding: 14px 20px; width: 100%; max-width: 420px; text-decoration: none; text-align: left; box-sizing: border-box; }
 .hs-btn-orchid { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
 .hs-btn-body { display: flex; flex-direction: column; gap: 4px; }
 .hs-btn-num { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; }
-.hs-btn-char { font-family: 'Noto Serif TC', serif; font-size: 22px; font-weight: 700; }
-.hs-btn-hint { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); text-align: center; margin-bottom: 8px; }
+.hs-btn-char { font-family: var(--font-han); font-size: 24px; font-weight: 400; }
+.hs-btn-hint { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); text-align: center; margin: 8px 0 16px; }
+.hs-btn-hint--tight { margin-bottom: 8px; }
+.hs-small-btn { padding: 12px 22px; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; }
+.hs-actions { display: flex; gap: 10px; width: 100%; margin-top: 28px; }
+.hs-actions .sp-btn { flex: 1; padding: 12px 8px; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.08em; }
+.hs-go { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin: 6px 0 14px; }
 
-.dob-select { width: 100%; height: 54px; border-radius: 10px; border: 2px solid rgba(0,191,255,0.3); background: rgba(0,0,0,0.35); color: var(--white); font-size: 14px; font-family: 'Crimson Pro', serif; padding: 0 16px; outline: none; appearance: none; cursor: pointer; transition: border-color 0.2s; }
-.dob-select:focus { border-color: var(--sky); }
+/* Bazi pillars */
+.hs-section { font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.15em; color: #fff; text-transform: uppercase; text-align: center; margin: 26px 0 14px; width: 100%; }
+.hs-meta { font-family: 'Crimson Pro', serif; font-size: 15px; color: rgba(255,255,255,0.55); text-align: center; margin-bottom: 6px; }
+.hs-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; width: 100%; }
+.hs-pillar { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 6px; text-align: center; border: 1px solid rgba(255,255,255,0.12); }
+.hs-pillar-k { font-family: 'Crimson Pro', serif; font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
+.hs-pillar-c { font-family: var(--font-han); font-size: 30px; line-height: 1.05; margin-bottom: 8px; }
+.hs-pillar-v { font-family: 'Crimson Pro', serif; font-size: 13px; font-style: italic; color: var(--color-gloss-hv); }
 
-.start-over-btn { background: transparent; border: 1px solid rgba(0,191,255,0.3); color: rgba(0,191,255,0.7); font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.15em; padding: 12px 24px; border-radius: 10px; cursor: pointer; margin-top: 8px; }
+/* 4Cs + Structure rows */
+.fcs-wrap { width: 100%; margin-top: 18px; }
+.fcs-section-label { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.15em; color: #ffffff; text-transform: uppercase; text-align: center; margin: 14px 0 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
+.fcs-container { border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px; background: rgba(255,255,255,0.05); }
+.fcs-row { display: flex; align-items: stretch; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.fcs-row:last-child { border-bottom: none; }
+.fcs-emoji-box { width: 64px; min-width: 64px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; padding: 8px; gap: 2px; font-size: 18px; line-height: 1.3; border-right: 1px solid rgba(255,255,255,0.08); }
+.fcs-mr-box { flex: 1; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; gap: 3px; text-align: left; }
+.fcs-cn { font-family: var(--font-han); font-size: 18px; color: #ff6666; line-height: 1.3; }
+.fcs-vn { font-family: 'Crimson Pro', serif; font-size: 15px; color: #cc88ff; line-height: 1.3; }
+.fcs-en { font-family: 'Crimson Pro', serif; font-size: 15px; color: #ffffff; opacity: 0.85; line-height: 1.3; }
+.fcs-check-box { width: 32px; min-width: 32px; background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--green); }
 
-.fcs-container { border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.12); margin-bottom:16px; background:rgba(255,255,255,0.04); }
-.fcs-section-label { font-family:'Cinzel',serif; font-size:13px; letter-spacing:0.15em; color:#ffffff; text-transform:uppercase; text-align:center; margin-bottom:12px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1); }
-.fcs-row { display:flex; flex-direction:row; align-items:stretch; gap:0; margin-bottom:0; border-radius:0; overflow:hidden; border:none; border-bottom:1px solid rgba(255,255,255,0.06); background:transparent; }
-.fcs-row:last-child { border-bottom:none; }
-.fcs-emoji-box { width:64px; min-width:64px; background:transparent; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; padding:8px; gap:2px; font-size:18px; line-height:1.3; border-right:1px solid rgba(255,255,255,0.07); }
-.fcs-mr-box { flex:1; background:transparent; padding:12px 14px; display:flex; flex-direction:column; justify-content:center; gap:3px; }
-.fcs-cn { font-family:'Noto Serif TC',serif; font-size:15px; font-weight:700; color:#ff6666; line-height:1.3; }
-.fcs-vn { font-family:'Noto Serif TC',serif; font-size:13px; color:#cc88ff; line-height:1.3; }
-.fcs-en { font-family:'Roboto',sans-serif; font-size:12px; color:#ffffff; opacity:0.85; line-height:1.3; }
-.fcs-check-box { width:32px; min-width:32px; background:rgba(0,0,0,0.2); display:flex; align-items:center; justify-content:center; font-size:16px; color:#00cc44; }
-
-.visit-counter { margin-top: 60px; text-align: center; }
-.visit-label { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.15em; color: rgba(255,255,255,0.35); }
-.visit-num { font-size: 22px; color: rgba(255,255,255,0.6); display: block; margin-top: 4px; }
+/* directory */
+.hs-dir-list { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 4px; padding-bottom: 20px; }
+.hs-dir-item { display: flex; flex-direction: column; align-items: center; width: 100%; }
 </style>
 </head>
 <body>
@@ -150,18 +122,18 @@ html, body {
   <div id="profile-corner-code"></div>
 </div>
 <div id="logout-popup">
-  <button onclick="showProfilePicUploader()" style="background:none;border:1px solid rgba(0,191,255,0.4);color:rgba(0,191,255,0.85);font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.08em;padding:10px 14px;border-radius:8px;cursor:pointer;text-align:left;">👤 Change profile pic</button>
-  <button onclick="useDefaultProfilePic()" style="background:none;border:1px solid rgba(0,191,255,0.3);color:rgba(0,191,255,0.65);font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.08em;padding:10px 14px;border-radius:8px;cursor:pointer;text-align:left;">👤 Use default profile pic</button>
+  <button class="btn-blue" onclick="showProfilePicUploader()">👤 Change profile pic</button>
+  <button class="btn-blue" onclick="useDefaultProfilePic()">👤 Use default profile pic</button>
   <button onclick="doLogout()">⟵ Log out</button>
 </div>
 
 <!-- Profile Pic Uploader Modal -->
 <div id="profile-pic-modal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(0,0,40,0.92); flex-direction:column; align-items:center; justify-content:center; padding:24px;">
   <div style="background:#000073; border:1px solid rgba(0,191,255,0.3); border-radius:16px; padding:24px; width:100%; max-width:380px; display:flex; flex-direction:column; align-items:center; gap:16px;">
-    <div style="font-family:'Cinzel',serif; font-size:14px; color:var(--sky); letter-spacing:0.12em;">Change Profile Pic</div>
+    <div style="font-family:'Cinzel',serif; font-size:14px; color:var(--sky,#00BFFF); letter-spacing:0.12em;">Change Profile Pic</div>
     <div style="font-family:'Crimson Pro',serif; font-size:12px; font-style:italic; color:rgba(255,100,100,0.8); text-align:center;">Replacing this photo permanently deletes it. There's no profile album like Facebook.</div>
     <div id="ppu-step1" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:12px;">
-      <label style="width:100%; padding:14px; background:rgba(0,191,255,0.1); border:1px dashed rgba(0,191,255,0.4); border-radius:10px; text-align:center; cursor:pointer; font-family:'Crimson Pro',serif; font-size:14px; color:var(--sky);">
+      <label style="width:100%; padding:14px; background:rgba(0,191,255,0.1); border:1px dashed rgba(0,191,255,0.4); border-radius:10px; text-align:center; cursor:pointer; font-family:'Crimson Pro',serif; font-size:14px; color:#00BFFF;">
         📁 Pick a photo
         <input type="file" accept="image/*" id="ppu-file-input" style="display:none;" onchange="ppuFileChosen(this)">
       </label>
@@ -177,438 +149,494 @@ html, body {
         <button onclick="ppuZoom(0.1)" style="flex:1; padding:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:8px; font-size:18px; cursor:pointer;">+</button>
       </div>
       <button id="ppu-fit-btn" onclick="ppuFitObject()" style="width:100%; padding:10px; background:rgba(204,255,0,0.12); border:1px solid rgba(204,255,0,0.5); color:#ccff00; border-radius:8px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.1em; cursor:pointer;">⊡ Fit object inside circle</button>
-      <button onclick="ppuUpload()" id="ppu-upload-btn" style="width:100%; padding:14px; background:var(--sky); color:#000073; font-family:'Cinzel',serif; font-size:13px; font-weight:700; border:none; border-radius:10px; cursor:pointer; letter-spacing:0.1em;">Save & Upload</button>
+      <button onclick="ppuUpload()" id="ppu-upload-btn" style="width:100%; padding:14px; background:#00BFFF; color:#000073; font-family:'Cinzel',serif; font-size:13px; font-weight:700; border:none; border-radius:10px; cursor:pointer; letter-spacing:0.1em;">Save & Upload</button>
       <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style:italic; text-align:center; min-height:20px;"></div>
     </div>
     <button onclick="closePpuModal()" style="background:none; border:none; color:rgba(255,255,255,0.4); font-family:'Cinzel',serif; font-size:11px; cursor:pointer; letter-spacing:0.1em;">✕ Cancel</button>
   </div>
 </div>
 
-<!-- ============================================================
-     SCREEN 0: LOGIN
-     ============================================================ -->
-<div id="screen-B0-login" class="screen active">
-  <div class="site-label">2Hs SUBPORTAL</div>
-  <div class="logo-wrap">
-    <div style="display:flex; align-items:center; gap:14px; margin-bottom:10px;">
-      <img src="https://i.postimg.cc/MZsnjcLC/Blue-Orchid-Web-Email.png" alt="Orchid" style="width:64px; height:64px; object-fit:contain; filter:drop-shadow(0 0 16px rgba(0,191,255,0.6));">
-      <img src="https://i.postimg.cc/K8kWmKK7/Kisuge-single-web-email.png" alt="Kisuge" style="width:52px; height:52px; object-fit:contain; filter:drop-shadow(0 0 12px rgba(0,191,255,0.4));">
-    </div>
-    <div style="font-family:'Aleo',serif; font-size:22px; font-weight:400; color:var(--sky); text-align:center; letter-spacing:0.08em; line-height:1.2;">2Hs SUBPORTAL</div>
-    <div style="font-family:'Cinzel',serif; font-size:14px; font-weight:400; color:#e0b0ff; text-align:center; letter-spacing:0.2em; line-height:1.5; margin-top:6px;">Bazi (ii) Ran · Bazi (iii) Yuri</div>
-  </div>
 
-  <div class="cards" style="margin-top: 24px;">
-    <div class="card" id="btn-google-login" onclick="startGoogleLogin()">
-      <div class="card-icon">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:32px; height:32px; object-fit:contain; display:block; margin:0 auto;">
-      </div>
-      <div class="card-text">
-        <div class="card-title">Log in with Gmail</div>
-        <div class="card-desc">Login is handled completely by Google OAuth.</div>
-      </div>
+<!-- LOGIN -->
+<div id="screen-hs-login" class="screen active" data-screen-name="Login">
+  <div class="sp-header" data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
+  <div class="card" onclick="startGoogleLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Sign in with Google</span>
+  </div>
+  <div class="card" onclick="guestLogin()" style="max-width:320px;width:100%;justify-content:center;gap:12px;cursor:pointer;margin-top:12px;">
+    <span style="font-size:20px;">👤</span>
+    <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Access as guest</span>
+  </div>
+  <div id="login-error-hs" style="color:#ff8a80;font-size:13px;margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
+  <div class="sp-footer" data-stat="visits_2hs"></div>
+</div>
+
+<!-- VERIFYING -->
+<div id="screen-hs-verify" class="screen" style="justify-content:center;gap:20px;" data-screen-name="Verifying">
+  <img data-logo class="sp-loading-img" alt="" style="width:80px;height:auto;object-fit:contain;">
+  <div class="sp-loading">Loading…</div>
+</div>
+
+<!-- SPLASH (picture pool in splashes.txt; empty pool = solid colour) -->
+<div id="screen-hs-splash" class="screen" style="padding:0; position:relative; overflow:hidden;" data-screen-name="2Hs Subportal">
+  <div id="hs-splash-bg" class="sp-splash-bg" style="position:absolute; inset:0; z-index:0;"></div>
+  <div style="position:absolute; inset:0; background: rgba(0,0,50,0.45); z-index:1;"></div>
+  <div style="position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100dvh; padding: 40px 20px; text-align:center;" onclick="hsEnter()">
+    <div class="brand brand--lg" style="margin-bottom:30px;">
+      <div class="brand-title" data-brand-name>2Hs Subportal</div>
+      <img class="brand-logo" data-logo alt="">
+      <div class="brand-sub" data-brand-sub>Bazi (ii) Ran · Bazi (iii) Yuri</div>
+    </div>
+    <div style="font-family:'IM Fell English',serif; font-size:18px; font-style:italic; color:rgba(255,245,220,0.8);">Tap anywhere to enter</div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="screen-hs-home" class="screen sp-has-bg" data-screen-name="2Hs Subportal">
+  <div class="sp-page-bg"></div>
+  <div class="sp-page-bg-dim"></div>
+  <div class="inner-header"><button class="back-btn" type="button" onclick="hsToSuperPortal()">‹<span class="back-btn-label">Super Portal</span></button></div>
+  <div class="sp-header" data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
+  <div class="cards" style="max-width:420px;">
+    <div class="card card-screen" onclick="goTo('screen-hs-quick')">
+      <div class="card-icon">⚡</div>
+      <div class="card-text"><div class="card-title">Quickly Locate Your 2Hs</div><div class="card-desc">Key in your ID code</div></div>
       <div class="card-arrow">›</div>
     </div>
-
-    <p id="login-error" style="display:none; color:var(--red); font-size:12px; text-align:center; margin-top:-4px; max-width:360px; line-height:1.6;"></p>
-
-    <div class="card" onclick="guestLogin()">
-      <div class="card-icon">👤</div>
-      <div class="card-text">
-        <div class="card-title">Access as guest</div>
-        <div class="card-desc">Limited access — some tools unavailable</div>
-      </div>
+    <div class="card card-screen" onclick="goTo('screen-hs-find')">
+      <div class="card-icon">🔍</div>
+      <div class="card-text"><div class="card-title">Find Your 2Hs</div><div class="card-desc">Key in your date of birth</div></div>
+      <div class="card-arrow">›</div>
+    </div>
+    <div class="card card-ext" onclick="goTo('screen-hs-dir')">
+      <div class="card-icon">🗂️</div>
+      <div class="card-text"><div class="card-title">Directory</div><div class="card-desc">Full directory of all 100 2Hs</div></div>
       <div class="card-arrow">›</div>
     </div>
   </div>
-
-  <div class="back-to-portal" onclick="window.location.href='https://spgo5.github.io/Go5/'">← Super Portal</div>
-
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-  </div>
+  <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
-<!-- VERIFYING OVERLAY -->
-<div id="screen-B0-verify" class="screen" style="justify-content:center; align-items:center; background:radial-gradient(ellipse at 50% 30%,rgba(0,191,255,0.12) 0%,transparent 65%),linear-gradient(180deg,#000073 0%,#00004a 100%);">
-  <div style="display:flex; align-items:center; gap:14px; margin-bottom:28px;">
-    <img src="https://i.postimg.cc/MZsnjcLC/Blue-Orchid-Web-Email.png" alt="2Hs" style="width:70px; height:70px; object-fit:contain; filter:drop-shadow(0 0 18px rgba(0,191,255,0.6)); animation:verifyPulse 1.4s ease-in-out infinite;">
-    <img src="https://i.postimg.cc/K8kWmKK7/Kisuge-single-web-email.png" alt="2Hs" style="width:56px; height:56px; object-fit:contain; filter:drop-shadow(0 0 14px rgba(0,191,255,0.5)); animation:verifyPulse 1.4s ease-in-out infinite 0.3s;">
+<!-- QUICK: BY ID CODE -->
+<div id="screen-hs-quick" class="screen sp-has-bg" data-screen-name="Quick Locate">
+  <div class="sp-page-bg"></div>
+  <div class="sp-page-bg-dim"></div>
+  <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-home')">‹<span class="back-btn-label">2Hs Subportal</span></button></div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
+  <div class="hs-wrap">
+    <img class="hs-icon" data-img="quick-icon" alt="">
+    <span class="hs-label">Enter your ID code</span>
+    <input type="text" id="hs-id-input" class="hs-input hs-input--id" placeholder="TYPE HERE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="hsFindByID()" onkeydown="if(event.key==='Enter'||event.key==='Go'){this.blur();hsFindByID();}">
+    <div id="hs-id-none" class="hs-error">✕ ID CODE NOT FOUND</div>
+    <div id="hs-id-result" style="display:none; flex-direction:column; align-items:center; width:100%;">
+      <div class="hs-warn">⚠️ Accessing any of the 100 2Hs sites — except No. 3 (free demo) — requires a prior subscription.</div>
+    <a id="hs-id-btn-ran" class="sp-btn hs-btn" target="_blank" rel="noopener">
+      <img class="hs-btn-orchid" data-img="ran-icon" alt="">
+      <div class="hs-btn-body"><div class="hs-btn-num" id="hs-id-num-ran"></div><div class="hs-btn-char" id="hs-id-char-ran"></div></div>
+    </a>
+    <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
+    <a id="hs-id-btn-yuri" class="sp-btn hs-btn" target="_blank" rel="noopener">
+      <img class="hs-btn-orchid" data-img="yuri-icon" alt="">
+      <div class="hs-btn-body"><div class="hs-btn-num" id="hs-id-num-yuri"></div><div class="hs-btn-char" id="hs-id-char-yuri"></div></div>
+    </a>
+    <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
+      <button class="sp-btn hs-small-btn" type="button" onclick="hsResetID()">↺ Start over</button>
+    </div>
   </div>
-  <div class="sp-loading" id="verify-text" style="margin-top:20px;">Loading…</div>
+  <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
-<!-- ============================================================
-     SCREEN HOME: 2Hs PORTAL
-     ============================================================ -->
-<div id="screen-home" class="screen" style="background:radial-gradient(ellipse at 50% 30%,rgba(0,191,255,0.12) 0%,transparent 65%),linear-gradient(180deg,#000073 0%,#00004a 100%); justify-content:center;">
-  <div class="inner-header" style="max-width:420px; width:100%; position:absolute; top:0;">
-    <button class="back-btn" onclick="window.location.href='https://spgo5.github.io/Go5/'">‹</button>
-    <span class="inner-title">五 Go Super Portal</span>
-  </div>
-  <div style="display:flex; flex-direction:column; align-items:center; padding-top:80px; width:100%;">
-    <div class="site-label" style="margin-bottom:14px;">2Hs SUBPORTAL</div>
-    <div style="display:flex; align-items:center; gap:14px; margin-bottom:32px;">
-      <img src="https://i.postimg.cc/MZsnjcLC/Blue-Orchid-Web-Email.png" alt="Orchid" style="width:70px; height:70px; object-fit:contain; filter:drop-shadow(0 0 18px rgba(0,191,255,0.5));">
-      <img src="https://i.postimg.cc/K8kWmKK7/Kisuge-single-web-email.png" alt="Kisuge" style="width:60px; height:60px; object-fit:contain; filter:drop-shadow(0 0 14px rgba(0,191,255,0.4));">
-    </div>
-    <div class="cards">
-      <div class="card" onclick="goTo('screen-quick')">
-        <div class="card-icon">⚡</div>
-        <div class="card-text">
-          <div class="card-title">Quickly Locate Your 2Hs</div>
-          <div class="card-desc">Key in your ID code</div>
-        </div>
-        <div class="card-arrow">›</div>
-      </div>
-      <div class="card" onclick="goTo('screen-find')">
-        <div class="card-icon">🔍</div>
-        <div class="card-text">
-          <div class="card-title">Find Your 2Hs</div>
-          <div class="card-desc">Key in your date of birth</div>
-        </div>
-        <div class="card-arrow">›</div>
-      </div>
-      <div class="card" onclick="goTo('screen-dir')">
-        <div class="card-icon">📁</div>
-        <div class="card-text">
-          <div class="card-title">Directory</div>
-          <div class="card-desc">Full directory of all 100 2Hs</div>
-        </div>
-        <div class="card-arrow">›</div>
+<!-- FIND: BY DATE OF BIRTH -->
+<div id="screen-hs-find" class="screen sp-has-bg" data-screen-name="Find Your 2Hs">
+  <div class="sp-page-bg"></div>
+  <div class="sp-page-bg-dim"></div>
+  <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-home')">‹<span class="back-btn-label">2Hs Subportal</span></button></div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
+  <div class="hs-wrap">
+    <img class="hs-icon" data-img="find-icon" alt="">
+    <div class="hs-note">Use your Gregorian (solar) date — do not use the lunar calendar.</div>
+    <div id="hs-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+    <div class="sp-dp">
+      <label class="sp-dp-label">🕐 Hour of birth</label>
+      <div class="sp-dp-row">
+        <select id="hs-hour" aria-label="Hour of birth" style="flex:1;">
+          <option value="">Select hour</option>
+          <option value="00:30">00:00 – 01:00 — 🐭 子 (Rat, Tí)</option>
+          <option value="02:00">01:00 – 03:00 — 🐂 丑 (Ox, Sửu)</option>
+          <option value="04:00">03:00 – 05:00 — 🐅 寅 (Tiger, Dần)</option>
+          <option value="06:00">05:00 – 07:00 — 🐇 卯 (Rabbit, Mão)</option>
+          <option value="08:00">07:00 – 09:00 — 🐉 辰 (Dragon, Thìn)</option>
+          <option value="10:00">09:00 – 11:00 — 🐍 巳 (Snake, Tị)</option>
+          <option value="12:00">11:00 – 13:00 — 🐴 午 (Horse, Ngọ)</option>
+          <option value="14:00">13:00 – 15:00 — 🐏 未 (Goat, Mùi)</option>
+          <option value="16:00">15:00 – 17:00 — 🐒 申 (Monkey, Thân)</option>
+          <option value="18:00">17:00 – 19:00 — 🐓 酉 (Rooster, Dậu)</option>
+          <option value="20:00">19:00 – 21:00 — 🐕 戌 (Dog, Tuất)</option>
+          <option value="22:00">21:00 – 23:00 — 🐖 亥 (Pig, Hợi)</option>
+          <option value="23:30">23:00 – 24:00 — 🐭 子 (Rat, Tí)</option>
+        </select>
       </div>
     </div>
-    <div class="visit-counter">
-      <div class="visit-label">VISITS</div>
-      <span class="visit-num" id="hs-visit-count">—</span>
-    </div>
+    <button class="sp-btn hs-go" id="hs-gen" type="button" onclick="hsCalculateDOB()">Generate</button>
+    <div id="hs-dob-error" class="hs-error">Please choose the hour of birth.</div>
   </div>
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-  </div>
+  <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
-<!-- ============================================================
-     SCREEN: 2Hs QUICK SEARCH
-     ============================================================ -->
-<div id="screen-quick" class="screen" style="background:radial-gradient(ellipse at 50% 0%,rgba(0,191,255,0.08) 0%,transparent 60%),linear-gradient(180deg,#000073 0%,#00004a 100%);">
-  <div class="inner-header" style="max-width:520px; width:100%;">
-    <button class="back-btn" onclick="goTo('screen-home')">‹</button>
-    <span class="inner-title">2Hs Subportal</span>
-  </div>
-  <div style="width:100%; max-width:480px;">
-    <div style="text-align:center; margin-bottom:40px;">
-      <img src="https://i.postimg.cc/hvw4ZmWx/MOTH-orchid-WHITE-web-email.png" style="width:70px; height:70px; object-fit:contain;">
+<!-- RESULT -->
+<div id="screen-hs-result" class="screen sp-has-bg" data-screen-name="Your 2Hs">
+  <div class="sp-page-bg"></div>
+  <div class="sp-page-bg-dim"></div>
+  <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-find')">‹<span class="back-btn-label">Find Your 2Hs</span></button></div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
+  <div class="hs-wrap" style="max-width:520px;">
+    <img class="hs-icon" data-img="quick-icon" alt="">
+    <div class="hs-meta" id="hs-dob-meta"></div>
+    <div class="hs-section">Your Bazi</div>
+    <div class="hs-pillars">
+      <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">年</span> Year</div><div class="hs-pillar-c" id="hs-r-year"></div><div class="hs-pillar-v" id="hs-v-year"></div></div>
+      <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">月</span> Month</div><div class="hs-pillar-c" id="hs-r-month"></div><div class="hs-pillar-v" id="hs-v-month"></div></div>
+      <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">日</span> Day</div><div class="hs-pillar-c" id="hs-r-day"></div><div class="hs-pillar-v" id="hs-v-day"></div></div>
+      <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">時</span> Hour</div><div class="hs-pillar-c" id="hs-r-hour"></div><div class="hs-pillar-v" id="hs-v-hour"></div></div>
     </div>
-    <span style="font-size:13px; letter-spacing:0.12em; color:rgba(255,255,255,0.45); text-transform:uppercase; margin-bottom:8px; display:block;">Enter your ID code</span>
-    <input type="text" id="hs-id-input" style="width:100%; padding:18px 20px; font-size:22px; font-family:'Cinzel',serif; letter-spacing:0.15em; border-radius:12px; border:2px solid rgba(0,191,255,0.4); background:rgba(0,0,0,0.3); color:#fff; text-align:center; text-transform:uppercase; outline:none; margin-bottom:20px;" placeholder="TYPE HERE" autocomplete="off" autocorrect="off" spellcheck="false" oninput="hsFindByID()" onkeydown="if(event.key==='Enter'||event.key==='Go'){this.blur();hsFindByID();}">
-    <div id="hs-id-no-result" style="color:#ff8a80; text-align:center; font-size:14px; display:none; margin-bottom:12px;">✕ ID CODE NOT FOUND</div>
-    <div id="hs-id-result-wrap" style="display:none; flex-direction:column; align-items:center; gap:12px;">
-      <div style="text-align:center; margin-top:40px; margin-bottom:8px;"><img src="https://i.postimg.cc/MZsnjcLC/Blue-Orchid-Web-Email.png" style="width:60px; height:60px; object-fit:contain; filter:drop-shadow(0 0 18px rgba(0,191,255,0.5));"></div>
-      <div style="font-size:12px; color:#ff0000; text-align:center; margin:20px 0;">⚠️ Accessing any of the 100 2Hs sites—except No. 3 (free demo)—requires a prior subscription.</div>
-      <a id="hs-id-btn-ran" class="hs-btn" target="_blank">
-        <img class="hs-btn-orchid" src="https://i.postimg.cc/MZsnjcLC/Blue-Orchid-Web-Email.png">
-        <div class="hs-btn-body"><div class="hs-btn-num" id="hs-id-num-ran"></div><div class="hs-btn-char" id="hs-id-lbl-ran"></div></div>
-      </a>
-      <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
-      <a id="hs-id-btn-yuri" class="hs-btn" target="_blank" style="margin-top:12px;">
-        <img class="hs-btn-orchid" src="https://i.postimg.cc/K8kWmKK7/Kisuge-single-web-email.png">
-        <div class="hs-btn-body"><div class="hs-btn-num" id="hs-id-num-yuri"></div><div class="hs-btn-char" id="hs-id-lbl-yuri"></div></div>
-      </a>
-      <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
-      <button class="start-over-btn" onclick="hsResetID()">↺ START OVER</button>
-    </div>
-  </div>
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-  </div>
-</div>
-
-<!-- ============================================================
-     SCREEN: 2Hs FIND BY DOB — INPUT
-     ============================================================ -->
-<div id="screen-find" class="screen" style="background:radial-gradient(ellipse at 50% 0%,rgba(0,191,255,0.08) 0%,transparent 60%),linear-gradient(180deg,#000073 0%,#00004a 100%);">
-  <div class="inner-header" style="max-width:520px; width:100%;">
-    <button class="back-btn" onclick="goTo('screen-home')">‹</button>
-    <span class="inner-title">2Hs Subportal</span>
-  </div>
-  <div style="width:100%; max-width:480px;">
-    <div style="text-align:center; margin-bottom:20px;"><img src="https://i.postimg.cc/5tVbTphW/MOTH-orchid-pink-web-email.png" style="width:70px; height:70px; object-fit:contain;"></div>
-    <span style="font-size:13px; letter-spacing:0.12em; color:rgba(255,255,255,0.45); text-transform:uppercase; margin-bottom:8px; margin-top:20px; display:block;">📅 Date of birth</span>
-    <div style="font-size:12px; color:rgba(255,255,255,0.3); margin-bottom:14px; font-style:italic;">Use your Gregorian (solar) date — do not use the lunar calendar.</div>
-    <div style="display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:10px; margin-bottom:20px;">
-      <select id="hs-dob-day" class="dob-select">
-        <option value="">Day</option>
-        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option>
-      </select>
-      <select id="hs-dob-month" class="dob-select">
-        <option value="">Month</option>
-        <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option><option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option><option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
-      </select>
-      <select id="hs-dob-year" class="dob-select"><option value="">Year</option></select>
-    </div>
-    <span style="font-size:13px; letter-spacing:0.12em; color:rgba(255,255,255,0.45); text-transform:uppercase; margin-bottom:8px; display:block;">🕐 Hour of birth</span>
-    <select id="hs-dob-time" class="dob-select" style="width:100%; margin-bottom:24px;">
-      <option value="">Select hour</option>
-      <option value="00:30">00:00 – 01:00 — 🐭 子 (Rat, Tí)</option>
-      <option value="02:00">01:00 – 03:00 — 🐂 丑 (Ox, Sửu)</option>
-      <option value="04:00">03:00 – 05:00 — 🐅 寅 (Tiger, Dần)</option>
-      <option value="06:00">05:00 – 07:00 — 🐇 卯 (Rabbit, Mão)</option>
-      <option value="08:00">07:00 – 09:00 — 🐉 辰 (Dragon, Thìn)</option>
-      <option value="10:00">09:00 – 11:00 — 🐍 巣 (Snake, Tị)</option>
-      <option value="12:00">11:00 – 13:00 — 🐴 午 (Horse, Ngọ)</option>
-      <option value="14:00">13:00 – 15:00 — 🐏 未 (Goat, Mùi)</option>
-      <option value="16:00">15:00 – 17:00 — 🐒 申 (Monkey, Thân)</option>
-      <option value="18:00">17:00 – 19:00 — 🐓 酉 (Rooster, Dậu)</option>
-      <option value="20:00">19:00 – 21:00 — 🐕 戌 (Dog, Tuất)</option>
-      <option value="22:00">21:00 – 23:00 — 🐖 亥 (Pig, Hợi)</option>
-      <option value="23:30">23:00 – 24:00 — 🐭 子 (Rat, Tí)</option>
-    </select>
-    <button id="hs-gen-btn" class="btn-primary" style="display:block; margin:0 auto 10px;" onclick="hsCalculateDOB()">Generate</button>
-    <div id="hs-dob-error" style="color:#ff8a80; font-size:13px; text-align:center; display:none; margin-bottom:12px;">Please fill in all fields.</div>
-  </div>
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-  </div>
-</div>
-
-<!-- ============================================================
-     SCREEN: 2Hs FIND BY DOB — RESULT
-     ============================================================ -->
-<div id="screen-result" class="screen" style="background:radial-gradient(ellipse at 50% 0%,rgba(0,191,255,0.08) 0%,transparent 60%),linear-gradient(180deg,#000073 0%,#00004a 100%);">
-  <div class="inner-header" style="max-width:520px; width:100%;">
-    <button class="back-btn" onclick="goTo('screen-find')">‹</button>
-    <span class="inner-title">Find Your 2Hs</span>
-  </div>
-  <div style="width:100%; max-width:480px; display:flex; flex-direction:column; align-items:center;">
-    <img src="https://i.postimg.cc/hvw4ZmWx/MOTH-orchid-WHITE-web-email.png" style="width:80px; height:80px; object-fit:contain; margin-bottom:12px;">
-    <div id="hs-dob-meta" style="font-size:13px; color:rgba(255,255,255,0.4); text-align:center; margin-bottom:20px;"></div>
-    <div style="font-family:'Cinzel',serif; font-size:14px; letter-spacing:0.15em; color:#fff; text-transform:uppercase; text-align:center; margin:32px 0 16px;">Your Bazi:</div>
-    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:24px; width:100%;">
-      <div style="background:rgba(255,255,255,0.05); border-radius:12px; padding:12px 6px; text-align:center; border:1px solid rgba(255,255,255,0.1);">
-        <div style="font-size:11px; color:rgba(255,255,255,0.4); margin-bottom:8px;">年 Year</div>
-        <div style="font-size:32px; font-weight:700; line-height:1; margin-bottom:8px;" id="hs-r-year"></div>
-        <div style="font-size:11px; color:rgba(255,255,255,0.5); font-style:italic;" id="hs-v-year"></div>
-      </div>
-      <div style="background:rgba(255,255,255,0.05); border-radius:12px; padding:12px 6px; text-align:center; border:1px solid rgba(255,255,255,0.1);">
-        <div style="font-size:11px; color:rgba(255,255,255,0.4); margin-bottom:8px;">月 Month</div>
-        <div style="font-size:32px; font-weight:700; line-height:1; margin-bottom:8px;" id="hs-r-month"></div>
-        <div style="font-size:11px; color:rgba(255,255,255,0.5); font-style:italic;" id="hs-v-month"></div>
-      </div>
-      <div style="background:rgba(255,255,255,0.05); border-radius:12px; padding:12px 6px; text-align:center; border:1px solid rgba(255,255,255,0.1);">
-        <div style="font-size:11px; color:rgba(255,255,255,0.4); margin-bottom:8px;">日 Day</div>
-        <div style="font-size:32px; font-weight:700; line-height:1; margin-bottom:8px;" id="hs-r-day"></div>
-        <div style="font-size:11px; color:rgba(255,255,255,0.5); font-style:italic;" id="hs-v-day"></div>
-      </div>
-      <div style="background:rgba(255,255,255,0.05); border-radius:12px; padding:12px 6px; text-align:center; border:1px solid rgba(255,255,255,0.1);">
-        <div style="font-size:11px; color:rgba(255,255,255,0.4); margin-bottom:8px;">時 Hour</div>
-        <div style="font-size:32px; font-weight:700; line-height:1; margin-bottom:8px;" id="hs-r-hour"></div>
-        <div style="font-size:11px; color:rgba(255,255,255,0.5); font-style:italic;" id="hs-v-hour"></div>
-      </div>
-    </div>
-    <div style="font-family:'Cinzel',serif; font-size:14px; letter-spacing:0.15em; color:#fff; text-transform:uppercase; text-align:center; margin-top:32px; margin-bottom:8px;">Your 2Hs ↓</div>
-    <div style="font-size:12px; color:#ff0000; text-align:center; margin:7px 0 28px;">⚠️ Accessing any of the 100 2Hs sites—except No. 3 (free demo)—requires a prior subscription.</div>
-    <a id="hs-dob-btn-ran" class="hs-btn" target="_blank">
-      <img class="hs-btn-orchid" src="https://i.postimg.cc/MZsnjcLC/Blue-Orchid-Web-Email.png">
+    <div class="hs-section">Your 2Hs ↓</div>
+    <div class="hs-warn">⚠️ Accessing any of the 100 2Hs sites — except No. 3 (free demo) — requires a prior subscription.</div>
+    <a id="hs-dob-btn-ran" class="sp-btn hs-btn" target="_blank" rel="noopener">
+      <img class="hs-btn-orchid" data-img="ran-icon" alt="">
       <div class="hs-btn-body"><div class="hs-btn-num" id="hs-dob-num-ran"></div><div class="hs-btn-char" id="hs-dob-char-ran"></div></div>
     </a>
     <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
-    <div id="fcs-ran-wrap" style="display:none; width:100%; max-width:520px; margin-top:20px;">
+    <div id="fcs-ran-wrap" class="fcs-wrap" style="display:none;">
       <div class="fcs-section-label">4Cs — Bazi (ii) Ran</div>
       <div id="fcs-ran-list" class="fcs-container"></div>
-      <div class="fcs-section-label" style="margin-top:20px;">Structure — Bazi (ii) Ran</div>
+      <div class="fcs-section-label">Structure — Bazi (ii) Ran</div>
       <div id="str-ran-wrap" class="fcs-container"></div>
     </div>
-    <a id="hs-dob-btn-yuri" class="hs-btn" target="_blank" style="margin-top:32px;">
-      <img class="hs-btn-orchid" src="https://i.postimg.cc/K8kWmKK7/Kisuge-single-web-email.png">
+    <a id="hs-dob-btn-yuri" class="sp-btn hs-btn" target="_blank" rel="noopener">
+      <img class="hs-btn-orchid" data-img="yuri-icon" alt="">
       <div class="hs-btn-body"><div class="hs-btn-num" id="hs-dob-num-yuri"></div><div class="hs-btn-char" id="hs-dob-char-yuri"></div></div>
     </a>
     <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
-    <div id="fcs-yuri-wrap" style="display:none; width:100%; max-width:520px; margin-top:20px;">
+    <div id="fcs-yuri-wrap" class="fcs-wrap" style="display:none;">
       <div class="fcs-section-label">4Cs — Bazi (iii) Yuri</div>
       <div id="fcs-yuri-list" class="fcs-container"></div>
-      <div class="fcs-section-label" style="margin-top:20px;">Structure — Bazi (iii) Yuri</div>
+      <div class="fcs-section-label">Structure — Bazi (iii) Yuri</div>
       <div id="str-yuri-wrap" class="fcs-container"></div>
     </div>
-    <div style="display:flex; gap:10px; width:100%; margin-top:28px;">
-      <button onclick="hs2HsCopyImage()" style="flex:1; padding:12px 8px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.25); color:white; font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.08em; border-radius:10px; cursor:pointer;">Copy Result 📷</button>
-      <button onclick="hs2HsCopyText()" style="flex:1; padding:12px 8px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.25); color:white; font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.08em; border-radius:10px; cursor:pointer;">Copy Result 📄</button>
+    <div class="hs-actions hs-noshot">
+      <button class="sp-btn" type="button" onclick="hsCopyImage()">Copy Result 📷</button>
+      <button class="sp-btn" type="button" onclick="hsCopyText()">Copy Result 📄</button>
     </div>
-    <button class="start-over-btn" onclick="hsResetDOB()" style="margin-top:16px;">↺ START OVER</button>
+    <button class="sp-btn hs-small-btn hs-noshot" type="button" onclick="hsResetDOB(); goTo('screen-hs-find')" style="margin-top:16px;">↺ Start over</button>
   </div>
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-  </div>
+  <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
-<!-- ============================================================
-     SCREEN: 2Hs DIRECTORY
-     ============================================================ -->
-<div id="screen-dir" class="screen">
-  <div class="inner-header" style="max-width:520px; width:100%;">
-    <button class="back-btn" onclick="goTo('screen-home')">‹</button>
-    <span class="inner-title">2Hs Subportal</span>
-  </div>
-  <div style="text-align:center; margin-bottom:24px;"><img src="https://i.postimg.cc/hvw4ZmWx/MOTH-orchid-WHITE-web-email.png" style="width:70px; height:70px; object-fit:contain;"></div>
-  <div style="font-size:12px; color:#ff0000; text-align:center; margin-bottom:28px; width:100%; max-width:400px;">⚠️ Accessing any site—except No. 3 (free demo)—requires a prior subscription.</div>
-  <div class="cards">
-    <div class="card" onclick="goTo('screen-dir-ran')">
-      <div class="card-icon"><img src="https://i.postimg.cc/MZsnjcLC/Blue-Orchid-Web-Email.png" style="width:42px;height:42px;object-fit:contain;"></div>
-      <div class="card-text">
-        <div class="card-title">Bazi (ii) Ran — 100 2Hs</div>
-        <div class="card-desc">Browse all 100 Bazi (ii) Ran's 2Hs</div>
+<!-- DIRECTORY -->
+<div id="screen-hs-dir" class="screen sp-has-bg" data-screen-name="Directory">
+  <div class="sp-page-bg"></div>
+  <div class="sp-page-bg-dim"></div>
+  <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-home')">‹<span class="back-btn-label">2Hs Subportal</span></button></div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
+  <div class="hs-wrap">
+    <img class="hs-icon" data-img="quick-icon" alt="">
+    <div class="hs-warn">⚠️ Accessing any of the 100 2Hs sites — except No. 3 (free demo) — requires a prior subscription.</div>
+    <div class="cards" style="max-width:420px;">
+      <div class="card card-ext" onclick="goTo('screen-hs-dir-ran')">
+        <div class="card-icon"><img data-img="ran-icon" alt=""></div>
+        <div class="card-text"><div class="card-title">Bazi (ii) Ran — 100 2Hs</div><div class="card-desc">Browse all 100 Bazi (ii) Ran's 2Hs</div></div>
+        <div class="card-arrow">›</div>
       </div>
-      <div class="card-arrow">›</div>
-    </div>
-    <div class="card" onclick="goTo('screen-dir-yuri')">
-      <div class="card-icon"><img src="https://i.postimg.cc/K8kWmKK7/Kisuge-single-web-email.png" style="width:42px;height:42px;object-fit:contain;"></div>
-      <div class="card-text">
-        <div class="card-title">Bazi (iii) Yuri — 100 2Hs</div>
-        <div class="card-desc">Browse all 100 Bazi (iii) Yuri's 2Hs</div>
+      <div class="card card-ext" onclick="goTo('screen-hs-dir-yuri')">
+        <div class="card-icon"><img data-img="yuri-icon" alt=""></div>
+        <div class="card-text"><div class="card-title">Bazi (iii) Yuri — 100 2Hs</div><div class="card-desc">Browse all 100 Bazi (iii) Yuri's 2Hs</div></div>
+        <div class="card-arrow">›</div>
       </div>
-      <div class="card-arrow">›</div>
     </div>
   </div>
-  <div class="portal-footer">
-    <div class="footer-credit">Developed by <strong>Claude</strong> · Conceived &amp; directed by <strong>SPGo</strong></div>
-    <div class="footer-copy">© 2026 · SPGo · All rights reserved</div>
-  </div>
+  <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
-<!-- DIRECTORY RAN -->
-<div id="screen-dir-ran" class="screen">
-  <div class="inner-header" style="max-width:520px; width:100%;">
-    <button class="back-btn" onclick="goTo('screen-dir')">‹</button>
-    <span class="inner-title">2Hs Directory</span>
+<!-- DIRECTORY: Ran -->
+<div id="screen-hs-dir-ran" class="screen sp-has-bg" data-screen-name="Directory Ran">
+  <div class="sp-page-bg"></div>
+  <div class="sp-page-bg-dim"></div>
+  <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-dir')">‹<span class="back-btn-label">Directory</span></button></div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
+  <div class="hs-wrap">
+    <input type="number" inputmode="numeric" min="1" max="100" class="hs-input hs-input--filter" placeholder="Filter by number…" oninput="hsFilterDir('hs-dir-ran-list', this.value)">
+    <div id="hs-dir-ran-list" class="hs-dir-list"></div>
   </div>
-  <input type="number" min="1" max="100" placeholder="Filter by number..." oninput="hsFilterDir('hs-dir-ran-grid',this.value)" style="width:100%; max-width:520px; padding:14px 18px; font-size:16px; font-family:'Cinzel',serif; border-radius:10px; border:2px solid rgba(0,191,255,0.3); background:rgba(0,0,0,0.3); color:#fff; outline:none; margin-bottom:20px; -webkit-appearance:none;">
-  <div id="hs-dir-ran-grid" style="width:100%; max-width:520px; display:flex; flex-direction:column; gap:16px; padding-bottom:20px;"></div>
+  <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
-<!-- DIRECTORY YURI -->
-<div id="screen-dir-yuri" class="screen">
-  <div class="inner-header" style="max-width:520px; width:100%;">
-    <button class="back-btn" onclick="goTo('screen-dir')">‹</button>
-    <span class="inner-title">2Hs Directory</span>
+<!-- DIRECTORY: Yuri -->
+<div id="screen-hs-dir-yuri" class="screen sp-has-bg" data-screen-name="Directory Yuri">
+  <div class="sp-page-bg"></div>
+  <div class="sp-page-bg-dim"></div>
+  <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-dir')">‹<span class="back-btn-label">Directory</span></button></div>
+  <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
+  <div class="hs-wrap">
+    <input type="number" inputmode="numeric" min="1" max="100" class="hs-input hs-input--filter" placeholder="Filter by number…" oninput="hsFilterDir('hs-dir-yuri-list', this.value)">
+    <div id="hs-dir-yuri-list" class="hs-dir-list"></div>
   </div>
-  <input type="number" min="1" max="100" placeholder="Filter by number..." oninput="hsFilterDir('hs-dir-yuri-grid',this.value)" style="width:100%; max-width:520px; padding:14px 18px; font-size:16px; font-family:'Cinzel',serif; border-radius:10px; border:2px solid rgba(0,191,255,0.3); background:rgba(0,0,0,0.3); color:#fff; outline:none; margin-bottom:20px; -webkit-appearance:none;">
-  <div id="hs-dir-yuri-grid" style="width:100%; max-width:520px; display:flex; flex-direction:column; gap:16px; padding-bottom:20px;"></div>
+  <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
-<!-- ============================================================
-     JAVASCRIPT
-     ============================================================ -->
+<div id="hs-busy" class="sp-busy"><div class="sp-busy-text" id="hs-busy-text">Calculating</div></div>
+
 <script src="https://spgo5.github.io/Go5.SHARED/spgo-core.js"></script>
+<script src="https://spgo5.github.io/Go5.SHARED/spgo-extras.js"></script>
 <script>
-// ============================================================
-// PORTAL OVERRIDES (must come after spgo-core.js)
-// ============================================================
-function goTo(screenId) {
-  const current = navStack[navStack.length - 1];
-  if (current !== screenId) navStack.push(screenId);
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  const target = document.getElementById(screenId);
-  if (target) { target.classList.add('active'); window.scrollTo(0, 0); }
-  history.pushState({ screenId }, '', '#' + screenId);
-
-  if (screenId === 'screen-find') {
-    ['hs-dob-day','hs-dob-month','hs-dob-year','hs-dob-time'].forEach(id => {
-      const el = document.getElementById(id); if (el) el.value = '';
-    });
-    const errEl = document.getElementById('hs-dob-error');
-    if (errEl) errEl.style.display = 'none';
-    const btn = document.getElementById('hs-gen-btn');
-    if (btn) { btn.disabled = false; btn.textContent = 'Generate'; }
-  }
-  if (screenId === 'screen-B0-login') {
-    try { localStorage.removeItem('go_saved_user'); } catch(e) {}
-    currentUser = null; currentUserName = 'Guest'; isGuest = false;
-    currentFsSubscriber = false; currentHasPortal = false;
+// ================================================================
+// 2Hs Subportal — Bazi (ii) Ran · Bazi (iii) Yuri (sibling of GYO, Kosame DSS and Kami)
+// ================================================================
+function renderScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+  const el = document.getElementById(screenId);
+  if (el) { el.style.display = 'flex'; el.classList.add('active'); window.scrollTo(0, 0); }
+}
+function goTo(screenId, _fromPopState) {
+  renderScreen(screenId);
+  if (!_fromPopState) {
+    try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.hash); } catch(e) {}
   }
 }
+window.addEventListener('popstate', function(e) { goTo((e.state && e.state.spgoScreen) || 'screen-hs-home', true); });
+try { history.replaceState({ spgoScreen: 'screen-hs-home' }, '', location.pathname + location.hash); } catch(e) {}
 
-function setHomeState() {
-  goTo('screen-home');
-  updateProfileCorner();
+// ── JSONP helper (main backend, GAS_URL comes from spgo-core.js) ──
+function gasJsonp(params, onSuccess, onError, timeoutMs) {
+  const cbName = 'gasCB_' + Date.now() + '_' + Math.floor(Math.random()*9999);
+  const script = document.createElement('script');
+  const timer = setTimeout(() => { cleanup(); if (onError) onError('Timeout'); }, timeoutMs || 15000);
+  function cleanup() { clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
+  window[cbName] = function(data) { cleanup(); onSuccess(data); };
+  script.onerror = function() { cleanup(); if (onError) onError('Script load failed'); };
+  document.head.appendChild(script);
+  script.src = GAS_URL + '?' + params + '&callback=' + cbName;
 }
 
+// ── Login ──
 function showLoginError(msg) {
-  const el = document.getElementById('login-error');
+  const el = document.getElementById('login-error-hs');
   if (el) { el.textContent = msg; el.style.display = 'block'; }
-  goTo('screen-B0-login');
+  goTo('screen-hs-login');
+}
+function showVerifying() { goTo('screen-hs-verify'); }
+
+// The Google OAuth redirect address is THIS page's address.
+// It must be listed under "Authorized redirect URIs" in Google Cloud Console.
+function hsRedirectUri() {
+  let p = window.location.pathname;
+  if (p.charAt(p.length - 1) === '/') p += 'index.html';
+  return window.location.origin + p;
 }
 
-function showVerifying() {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-B0-verify').style.display = 'flex';
+function startGoogleLogin() {
+  const el = document.getElementById('login-error-hs');
+  if (el) el.style.display = 'none';
+  const params = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: hsRedirectUri(),
+    response_type: 'token',
+    scope: 'email profile',
+    prompt: 'select_account'
+  });
+  window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params.toString();
 }
 
+async function validateWithToken(token) {
+  showVerifying();
+  try {
+    const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: 'Bearer ' + token }
+    });
+    if (!resp.ok) { showLoginError('Google userinfo failed: ' + resp.status); return; }
+    const info = await resp.json();
+    const email = info.email;
+    if (!email) { showLoginError('Could not get your email. Please try again.'); return; }
+
+    gasJsonp('action=validateEmail&email=' + encodeURIComponent(email), function(data) {
+      if (data.valid) {
+        currentUser = data.idCode || email;
+        currentUserName = data.name || data.idCode || email;
+        currentFsSubscriber = data.fsSubscriber === true;
+        currentHasPortal = data.hasPortal === true;
+        currentHasBara = data.hasBara === true;
+        currentTier = data.tier || 0;
+        isGuest = false;
+        try {
+          localStorage.setItem('go_saved_user', JSON.stringify({
+            user: currentUser, name: currentUserName,
+            fs: currentFsSubscriber, portal: currentHasPortal,
+            hasBara: currentHasBara, tier: currentTier,
+            email: email, savedAt: Date.now()
+          }));
+        } catch(e) {}
+        setHomeState();
+        updateProfileCorner();
+      } else {
+        showLoginError('Your account (' + email + ') is not registered.');
+      }
+    }, function(err) {
+      showLoginError('Backend (Apps Script) connection failed: ' + err);
+    });
+  } catch(e) {
+    showLoginError('Google userinfo request threw: ' + e.message);
+  }
+}
+
+function checkOAuthReturn() {
+  const hash = window.location.hash;
+  if (hash && hash.includes('access_token')) {
+    const params = new URLSearchParams(hash.substring(1));
+    const token = params.get('access_token');
+    if (token) {
+      history.replaceState({}, '', window.location.pathname);
+      validateWithToken(token);
+      return;
+    }
+  }
+  try {
+    const saved = localStorage.getItem('go_saved_user');
+    if (saved) {
+      const s = JSON.parse(saved);
+      const age = Date.now() - (s.savedAt || 0);
+      if (age < 30 * 24 * 3600 * 1000 && s.user && s.email) {
+        currentUser = s.user;
+        currentUserName = s.name || s.user;
+        currentFsSubscriber = !!s.fs;
+        currentHasPortal = !!s.portal;
+        currentHasBara = !!s.hasBara;
+        currentTier = s.tier || 0;
+        isGuest = false;
+        setHomeState();
+        updateProfileCorner();
+        return;
+      } else {
+        localStorage.removeItem('go_saved_user');
+      }
+    }
+  } catch(e) {}
+  goTo('screen-hs-login');
+}
+
+// ── Home state: splash first ──
+function setHomeState() { goTo('screen-hs-splash'); }
+
+// Guest: no Google sign-in, no saved session (a reload goes back to the login page)
 function guestLogin() {
   isGuest = true;
   currentUser = 'GUEST';
   currentUserName = 'Guest';
+  currentTier = 0;
   setHomeState();
+  updateProfileCorner();
 }
 
+// ── Logout ──
+function toggleLogoutPopup() {
+  const popup = document.getElementById('logout-popup');
+  if (!popup) return;
+  popup.style.display = popup.style.display === 'flex' ? 'none' : 'flex';
+}
 function doLogout() {
   try { localStorage.removeItem('go_saved_user'); } catch(e) {}
-  currentUser = null; currentUserName = 'Guest'; isGuest = false;
+  const popup = document.getElementById('logout-popup');
+  if (popup) popup.style.display = 'none';
+  currentUser = null; currentUserName = 'Guest';
   currentFsSubscriber = false; currentHasPortal = false;
-  const pc = document.getElementById('profile-corner');
-  if (pc) pc.style.display = 'none';
-  const lp = document.getElementById('logout-popup');
-  if (lp) lp.style.display = 'none';
-  goTo('screen-B0-login');
+  currentHasBara = false; currentTier = 0; isGuest = false;
+  updateProfileCorner();
+  goTo('screen-hs-login');
 }
 
-const navStack = ['screen-B0-login'];
+// Hooks that the shared core may call
+function applyTierGating() {}
+function applyFsSubscriberGating() {}
+function showIdInput() {}
+function loginWithId() {}
+function handleGoogleLogin() {}
+function initGoogleAuth() {}
+function getTimeGreeting() { const h = new Date().getHours(); return h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night'; }
 
-window.addEventListener('popstate', function(e) {
-  if (navStack.length > 1) {
-    navStack.pop();
-    const prev = navStack[navStack.length - 1];
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    const target = document.getElementById(prev);
-    if (target) { target.classList.add('active'); window.scrollTo(0, 0); }
-  } else {
-    history.pushState({ screenId: navStack[0] }, '', '#' + navStack[0]);
-  }
-});
-
-// Swipe right = go back
-let swipeStartX = 0, swipeStartY = 0;
-document.addEventListener('touchstart', e => { swipeStartX = e.touches[0].clientX; swipeStartY = e.touches[0].clientY; }, { passive: true });
-document.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - swipeStartX;
-  const dy = e.changedTouches[0].clientY - swipeStartY;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2 && dx > 0) {
-    if (navStack.length > 1) { navStack.pop(); const prev = navStack[navStack.length - 1]; document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); const t = document.getElementById(prev); if (t) { t.classList.add('active'); window.scrollTo(0,0); } }
-  }
-}, { passive: true });
-
-if (!window.location.hash.includes('access_token')) {
-  history.replaceState({ screenId: 'screen-B0-login' }, '', '#screen-B0-login');
+// ── Full screen on entering (browser only; the installed app is already full screen) ──
+function hsIsApp() { if (document.fullscreenElement || document.webkitFullscreenElement) return false; return !!((window.matchMedia && window.matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches) || navigator.standalone); }
+function hsFsOK() { const d = document; return !hsIsApp() && !!(d.fullscreenEnabled || d.webkitFullscreenEnabled); }
+function hsFsOn() { const d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+function hsFsEnter() {
+  if (!hsFsOK() || hsFsOn()) return;
+  const e = document.documentElement;
+  try { const p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(function () {}); } catch (x) {}
 }
+function hsEnter() { hsFsEnter(); goTo('screen-hs-home'); }
 
-// ============================================================
+// ================================================================
+// TXT FILES next to this page: links.txt (addresses + pictures) and app-header.txt (name / logo / sub)
+// ================================================================
+const HS_LINKS = {
+  'super-portal': 'https://spgo5.github.io/Go5/',
+  'ran-site':     'https://sites.google.com/view/BaziiiRan',
+  'yuri-site':    'https://sites.google.com/view/BaziiiiYuri',
+  'ran-icon':     'https://i.postimg.cc/MZsnjcLC/Blue-Orchid-Web-Email.png',
+  'yuri-icon':    'https://i.postimg.cc/K8kWmKK7/Kisuge-single-web-email.png',
+  'quick-icon':   'https://i.postimg.cc/hvw4ZmWx/MOTH-orchid-WHITE-web-email.png',
+  'find-icon':    'https://i.postimg.cc/5tVbTphW/MOTH-orchid-pink-web-email.png'
+};
+const HS_HEAD = { name: '', logo: '', sub: '' };
+function hsReadTxt(file) {
+  return fetch(file, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
+}
+function hsParseTxt(txt, fn) {
+  txt.split(/\r?\n/).forEach(function (l) {
+    l = l.replace(/^﻿/, '').trim();
+    if (!l || l.charAt(0) === '#') return;
+    const p = l.indexOf('|'); if (p < 0) return;
+    fn(l.slice(0, p).trim().toLowerCase(), l.slice(p + 1).trim());
+  });
+}
+function hsApplyImages() {
+  document.querySelectorAll('img[data-img]').forEach(function (img) {
+    const u = HS_LINKS[img.getAttribute('data-img')];
+    if (u) { img.src = u; img.style.display = ''; } else { img.removeAttribute('src'); img.style.display = 'none'; }
+  });
+  document.querySelectorAll('img[data-logo]').forEach(function (img) {
+    if (HS_HEAD.logo) { img.src = HS_HEAD.logo; img.style.display = ''; } else { img.removeAttribute('src'); img.style.display = 'none'; }
+  });
+  document.querySelectorAll('[data-brand-name]').forEach(function (e) { if (HS_HEAD.name) e.textContent = HS_HEAD.name; });
+  document.querySelectorAll('[data-brand-sub]').forEach(function (e) { if (HS_HEAD.sub) e.textContent = HS_HEAD.sub; e.style.display = e.textContent ? '' : 'none'; });
+}
+function hsLoadTxt() {
+  const hd = document.querySelector('.sp-header');
+  HS_HEAD.name = hd ? hd.getAttribute('data-name') || '' : '';
+  HS_HEAD.logo = hd ? hd.getAttribute('data-logo') || '' : '';
+  HS_HEAD.sub  = hd ? hd.getAttribute('data-sub') || '' : '';
+  return Promise.all([hsReadTxt('links.txt'), hsReadTxt('app-header.txt')]).then(function (r) {
+    hsParseTxt(r[0], function (k, v) { if (k in HS_LINKS) HS_LINKS[k] = v; });
+    hsParseTxt(r[1], function (k, v) { if (k === 'name' || k === 'logo' || k === 'sub') HS_HEAD[k] = v; });
+    hsApplyImages();
+  });
+}
+function hsToSuperPortal() { if (HS_LINKS['super-portal']) location.href = HS_LINKS['super-portal']; }
+
+// ================================================================
 // 2Hs MODULE
-// ============================================================
+// ================================================================
 const HS_BAZI_SCRIPT = "https://script.google.com/macros/s/AKfycbwKMhasSWopAOY2iTTeEzdmpxpXuRw9JsJynkPumHbgukPEwmUtYD8Sp-0JNLA_QPj_Jg/exec";
 const HS_ID_SCRIPT = "https://script.google.com/macros/s/AKfycbwpObh1qbXLW9HYKV2BmqHp5-gVPbA5afxuntzj5gjQMbBZoTvZSoEQSAte74PUB8Kw/exec";
 
-const HS_LABELS = ["甲 甲","甲 乙","甲 丙","甲 丁","甲 戊","甲 己","甲 庚","甲 辛","甲 壬","甲 癸","乙 甲","乙 乙","乙 丙","乙 丁","乙 戊","乙 己","乙 庚","乙 辛","乙 壬","乙 癸","丙 甲","丙 乙","丙 丙","丙 丁","丙 戊","丙 己","丙 庚","丙 辛","丙 壬","丙 癸","丁 甲","丁 乙","丁 丙","丁 丁","丁 戊","丁 己","丁 庚","丁 辛","丁 壬","丁 癸","戊 甲","戊 乙","戊 丙","戊 丁","戊 戊","戊 己","戊 庚","戊 辛","戊 壬","戊 癸","己 甲","己 乙","己 丙","己 丁","己 戊","己 己","己 庚","己 辛","己 壬","己 癸","庚 甲","庚 乙","庚 丙","庚 丁","庚 戊","庚 己","庚 庚","庚 辛","庚 壬","庚 癸","辛 甲","辛 乙","辛 丙","辛 丁","辛 戊","辛 己","辛 庚","辛 辛","辛 壬","辛 癸","壬 甲","壬 乙","壬 丙","壬 丁","壬 戊","壬 己","壬 庚","壬 辛","壬 壬","壬 癸","癸 甲","癸 乙","癸 丙","癸 丁","癸 戊","癸 己","癸 庚","癸 辛","癸 壬","癸 癸"];
+const HS_STEM_LIST = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const HS_LABELS = (function () { const a = []; HS_STEM_LIST.forEach(function (x) { HS_STEM_LIST.forEach(function (y) { a.push(x + ' ' + y); }); }); return a; })();   // 100 combinations: 甲 甲 … 癸 癸
 
 const HS_STEMS = {'甲':'Giáp','乙':'Ất','丙':'Bính','丁':'Đinh','戊':'Mậu','己':'Kỉ','庚':'Canh','辛':'Tân','壬':'Nhâm','癸':'Quí'};
 const HS_BRANCHES = {'子':'Tí','丑':'Sửu','寅':'Dần','卯':'Mão','辰':'Thìn','巳':'Tị','午':'Ngọ','未':'Mùi','申':'Thân','酉':'Dậu','戌':'Tuất','亥':'Hợi'};
 const HS_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-let hsClientGroups = {}, hsStructures = {};
+let hsClientGroups = {}, hsPicker = null, hsLast = null, hsBusyOn = false;
 
+// colour of the buttons by number band: bg = button, tx = Chinese characters, num = "No. n"
 function hsGetColors(n) {
   if (n<=10) return {bg:"#2B5D34",tx:"#0CDD08",num:"#ffffff"};
   if (n<=20) return {bg:"#0CDD08",tx:"#2B5D34",num:"#2B5D34"};
@@ -621,262 +649,213 @@ function hsGetColors(n) {
   if (n<=90) return {bg:"#00BFFF",tx:"#0000cc",num:"#0000cc"};
   return {bg:"#0000cc",tx:"#00BFFF",num:"#00BFFF"};
 }
+function hsRgb(hex) { const h = hex.replace('#',''); return parseInt(h.slice(0,2),16) + ',' + parseInt(h.slice(2,4),16) + ',' + parseInt(h.slice(4,6),16); }
+// OVERRIDE of the shared pressable-button rule (2Hs only): the colour of a 2Hs number button follows its number band
+function hsPaint(btn, c) {
+  btn.style.setProperty('--btn-bg', c.bg);
+  btn.style.setProperty('--btn-fg', c.tx);
+  btn.style.setProperty('--btn-border', 'rgba(255,255,255,0.55)');
+  btn.style.setProperty('--btn-glow', hsRgb(c.bg));
+}
+function hsPad3(n) { return String(n).padStart(3, '0'); }
+function hsSiteUrl(who, n) { const b = HS_LINKS[who + '-site']; return b ? b + hsPad3(n) : ''; }
+function hsSetBtn(prefix, who, n) {
+  const c = hsGetColors(n), btn = document.getElementById(prefix + '-btn-' + who);
+  hsPaint(btn, c);
+  const u = hsSiteUrl(who, n);
+  if (u) btn.href = u; else btn.removeAttribute('href');
+  const num = document.getElementById(prefix + '-num-' + who);
+  num.textContent = 'No. ' + n; num.style.color = c.num;
+  document.getElementById(prefix + '-char-' + who).textContent = HS_LABELS[n - 1];
+}
 
 function hsToViet(t) {
   if (!t || t.length < 2) return '';
   return (HS_STEMS[t[0]] || HS_BRANCHES[t[0]] || t[0]) + ' ' + (HS_BRANCHES[t[1]] || HS_STEMS[t[1]] || t[1]);
 }
+function hsOrdinal(d) { const s = ['th','st','nd','rd'], v = d % 100; return d + (s[(v-20)%10] || s[v] || s[0]); }
 
-function hsOrdinal(d) {
-  const s = ['th','st','nd','rd'], v = d % 100;
-  return d + (s[(v-20)%10] || s[v] || s[0]);
+function hsBusyShow(t) { hsBusyOn = true; document.getElementById('hs-busy-text').textContent = t || 'Calculating'; document.getElementById('hs-busy').classList.add('show'); }
+function hsBusyHide() { hsBusyOn = false; document.getElementById('hs-busy').classList.remove('show'); }
+
+// JSONP to one of the two 2Hs Apps Script web apps
+function hsJsonp(base, params, onOk, onFail, ms) {
+  const cb = 'hsCB_' + Date.now() + '_' + Math.floor(Math.random() * 9999), s = document.createElement('script');
+  const t = setTimeout(function () { cleanup(); if (onFail) onFail('Timeout'); }, ms || 15000);
+  function cleanup() { clearTimeout(t); delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s); }
+  window[cb] = function (d) { cleanup(); onOk(d); };
+  s.onerror = function () { cleanup(); if (onFail) onFail('Script load failed'); };
+  document.head.appendChild(s);
+  s.src = base + '?' + params + '&callback=' + cb;
 }
 
-async function hsLoadClients() {
-  try {
-    const res = await fetch(HS_ID_SCRIPT);
-    const data = await res.json();
+function hsLoadClients() {
+  return fetch(HS_ID_SCRIPT).then(function (r) { return r.json(); }).then(function (data) {
     hsClientGroups = data.clientGroups || data;
-    hsStructures = data.structures || {};
-    hsPopulateYears();
-    hsLoadCount();
-    hsBuildDirGrid('hs-dir-ran-grid', 'https://sites.google.com/view/BaziiiRan', 'https://i.postimg.cc/MZsnjcLC/Blue-Orchid-Web-Email.png', false);
-    hsBuildDirGrid('hs-dir-yuri-grid', 'https://sites.google.com/view/BaziiiiYuri', 'https://i.postimg.cc/K8kWmKK7/Kisuge-single-web-email.png', true);
-  } catch(e) {}
+    hsBuildDir('ran'); hsBuildDir('yuri');
+  }).catch(function () { hsBuildDir('ran'); hsBuildDir('yuri'); });
 }
 
-function hsPopulateYears() {
-  const sel = document.getElementById('hs-dob-year');
-  if (!sel || sel.children.length > 1) return;
-  for (let y = 2026; y >= 1920; y--) {
-    const o = document.createElement('option');
-    o.value = o.textContent = y;
-    sel.appendChild(o);
-  }
-}
-
-function hsLoadCount() {
-  const cbName = 'hsCountCB_' + Date.now();
-  const script = document.createElement('script');
-  script.src = HS_BAZI_SCRIPT + '?action=count&callback=' + cbName;
-  window[cbName] = function(data) {
-    delete window[cbName];
-    if (script.parentNode) script.parentNode.removeChild(script);
-    if (data.count !== undefined) {
-      const el = document.getElementById('hs-visit-count');
-      if (el) el.textContent = data.count.toLocaleString();
-    }
-  };
-  document.head.appendChild(script);
-}
-
+// ── Quickly locate: by ID code ──
 function hsFindByID() {
-  const val = document.getElementById('hs-id-input').value.toUpperCase().trim();
-  const wrap = document.getElementById('hs-id-result-wrap');
-  const err = document.getElementById('hs-id-no-result');
+  const inp = document.getElementById('hs-id-input');
+  const val = inp.value.toUpperCase().trim();
+  const wrap = document.getElementById('hs-id-result'), err = document.getElementById('hs-id-none');
   if (!val) { wrap.style.display = 'none'; err.style.display = 'none'; return; }
-  const entry = Object.entries(hsClientGroups).find(([_, codes]) => codes.some(c => c.toUpperCase() === val));
+  const entry = Object.entries(hsClientGroups).find(function (e) { return Array.isArray(e[1]) && e[1].some(function (c) { return String(c).toUpperCase() === val; }); });
   if (entry) {
-    const n = parseInt(entry[0]), c = hsGetColors(n), padded = String(n).padStart(3,'0');
+    const n = parseInt(entry[0], 10);
     err.style.display = 'none'; wrap.style.display = 'flex';
-    const btnRan = document.getElementById('hs-id-btn-ran');
-    const btnYuri = document.getElementById('hs-id-btn-yuri');
-    [btnRan, btnYuri].forEach((btn, i) => {
-      btn.style.backgroundColor = c.bg; btn.style.color = c.tx;
-      btn.href = (i === 0 ? 'https://sites.google.com/view/BaziiiRan' : 'https://sites.google.com/view/BaziiiiYuri') + padded;
-    });
-    document.getElementById('hs-id-num-ran').textContent = 'No. ' + n;
-    document.getElementById('hs-id-num-ran').style.color = c.num;
-    document.getElementById('hs-id-lbl-ran').textContent = HS_LABELS[n-1];
-    document.getElementById('hs-id-num-yuri').textContent = 'No. ' + n;
-    document.getElementById('hs-id-num-yuri').style.color = c.num;
-    document.getElementById('hs-id-lbl-yuri').textContent = HS_LABELS[n-1];
-    const inp = document.getElementById('hs-id-input'); if(inp) inp.blur();
-  } else {
-    wrap.style.display = 'none'; err.style.display = 'block';
-  }
+    hsSetBtn('hs-id', 'ran', n); hsSetBtn('hs-id', 'yuri', n);
+    inp.blur();
+  } else { wrap.style.display = 'none'; err.style.display = 'block'; }
 }
-
 function hsResetID() {
   document.getElementById('hs-id-input').value = '';
-  document.getElementById('hs-id-result-wrap').style.display = 'none';
-  document.getElementById('hs-id-no-result').style.display = 'none';
+  document.getElementById('hs-id-result').style.display = 'none';
+  document.getElementById('hs-id-none').style.display = 'none';
 }
 
-function hsCalculateDOB() {
-  const day = document.getElementById('hs-dob-day').value;
-  const month = document.getElementById('hs-dob-month').value;
-  const year = document.getElementById('hs-dob-year').value;
-  const time = document.getElementById('hs-dob-time').value;
-  const errEl = document.getElementById('hs-dob-error');
-  const btn = document.getElementById('hs-gen-btn');
-  if (!day || !month || !year || !time) { errEl.style.display = 'block'; return; }
-  errEl.style.display = 'none'; btn.disabled = true; btn.textContent = 'Calculating...';
-
-  const cbName = 'hsBaziCB_' + Date.now();
-  const script = document.createElement('script');
-  const url = HS_BAZI_SCRIPT + '?day=' + day + '&month=' + month + '&year=' + year + '&time=' + encodeURIComponent(time) + '&callback=' + cbName;
-  const timeout = setTimeout(() => { cleanup(); errEl.textContent = 'Error connecting. Try again.'; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Generate'; }, 15000);
-  function cleanup() { clearTimeout(timeout); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
-
-  window[cbName] = function(data) {
-    cleanup();
-    if (data.error === 'busy') { btn.textContent = 'Retrying in 2s...'; setTimeout(() => hsCalculateDOB(), 2000); return; }
-    if (data.error) { errEl.textContent = 'Error. Try again.'; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Generate'; return; }
-
-    const hlFirst = (t, hl) => { if (!t) return t; return hl ? '<span style="font-size:1.2em;">' + t[0] + '</span>' + t.slice(1) : t; };
-    document.getElementById('hs-r-year').innerHTML = hlFirst(data.year, true);
-    document.getElementById('hs-r-month').innerHTML = hlFirst(data.month, false);
-    document.getElementById('hs-r-day').innerHTML = hlFirst(data.day, false);
-    document.getElementById('hs-r-hour').innerHTML = hlFirst(data.hour, true);
-    document.getElementById('hs-v-year').textContent = hsToViet(data.year);
-    document.getElementById('hs-v-month').textContent = hsToViet(data.month);
-    document.getElementById('hs-v-day').textContent = hsToViet(data.day);
-    document.getElementById('hs-v-hour').textContent = hsToViet(data.hour);
-
-    const timeOpt = document.getElementById('hs-dob-time');
-    const timeText = timeOpt.options[timeOpt.selectedIndex].text;
-    const emojiMatch = timeText.match(/[\u{1F300}-\u{1F9FF}]/u);
-    const emoji = emojiMatch ? emojiMatch[0] : '';
-    document.getElementById('hs-dob-meta').innerHTML = '📅 ' + HS_MON[parseInt(month)-1] + ' ' + hsOrdinal(parseInt(day)) + ', ' + year + '&emsp;' + emoji;
-
-    const n = parseInt(data.hsNum), c = hsGetColors(n), padded = String(n).padStart(3,'0');
-    [document.getElementById('hs-dob-btn-ran'), document.getElementById('hs-dob-btn-yuri')].forEach((b, i) => {
-      b.style.backgroundColor = c.bg; b.style.color = c.tx;
-      b.href = (i === 0 ? 'https://sites.google.com/view/BaziiiRan' : 'https://sites.google.com/view/BaziiiiYuri') + padded;
-    });
-    document.getElementById('hs-dob-num-ran').textContent = 'No. ' + n;
-    document.getElementById('hs-dob-num-ran').style.color = c.num;
-    document.getElementById('hs-dob-char-ran').textContent = HS_LABELS[n-1];
-    document.getElementById('hs-dob-num-yuri').textContent = 'No. ' + n;
-    document.getElementById('hs-dob-num-yuri').style.color = c.num;
-    document.getElementById('hs-dob-char-yuri').textContent = HS_LABELS[n-1];
-
-    btn.disabled = false; btn.textContent = 'Generate';
-    showFcsResults(data);
-    goTo('screen-result');
-  };
-  script.onerror = function() { cleanup(); errEl.textContent = 'Error. Try again.'; errEl.style.display = 'block'; btn.disabled = false; btn.textContent = 'Generate'; };
-  script.src = url; document.head.appendChild(script);
+// ── Find: by date of birth ──
+function hsCalculateDOB(_retry) {
+  if (hsBusyOn && !_retry) return;
+  const v = hsPicker.get(), time = document.getElementById('hs-hour').value;
+  const errEl = document.getElementById('hs-dob-error'), btn = document.getElementById('hs-gen');
+  if (!time) { errEl.textContent = 'Please choose the hour of birth.'; errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none'; btn.disabled = true; hsBusyShow('Calculating');
+  const fail = function (msg) { hsBusyHide(); btn.disabled = false; errEl.textContent = msg; errEl.style.display = 'block'; };
+  hsJsonp(HS_BAZI_SCRIPT, 'day=' + v.d + '&month=' + v.m + '&year=' + v.y + '&time=' + encodeURIComponent(time), function (data) {
+    if (data.error === 'busy') { hsBusyShow('Retrying'); setTimeout(function () { hsCalculateDOB(true); }, 2000); return; }
+    if (data.error) { fail('Error. Try again.'); return; }
+    hsShowResult(data, v, time);
+    hsBusyHide(); btn.disabled = false;
+    goTo('screen-hs-result');
+  }, function () { fail('Error connecting. Try again.'); }, 20000);
 }
 
+// a Chinese pair, the first character a little bigger (year and hour)
+function hsPair(el, t, big) {
+  el.textContent = '';
+  if (!t) return;
+  if (big) { const s = document.createElement('span'); s.style.fontSize = '1.2em'; s.textContent = t.charAt(0); el.appendChild(s); el.appendChild(document.createTextNode(t.slice(1))); }
+  else el.textContent = t;
+}
+function hsShowResult(data, v, time) {
+  hsPair(document.getElementById('hs-r-year'), data.year, true);
+  hsPair(document.getElementById('hs-r-month'), data.month, false);
+  hsPair(document.getElementById('hs-r-day'), data.day, false);
+  hsPair(document.getElementById('hs-r-hour'), data.hour, true);
+  ['year','month','day','hour'].forEach(function (k) { document.getElementById('hs-v-' + k).textContent = hsToViet(data[k]); });
+  const sel = document.getElementById('hs-hour'), emoji = (sel.options[sel.selectedIndex].text.match(/[\u{1F300}-\u{1F9FF}]/u) || [''])[0];
+  document.getElementById('hs-dob-meta').textContent = '📅 ' + HS_MON[v.m - 1] + ' ' + hsOrdinal(v.d) + ', ' + v.y + ' ' + emoji;
+  hsLast = { y: v.y, m: v.m, d: v.d };
+  const n = parseInt(data.hsNum, 10);
+  hsSetBtn('hs-dob', 'ran', n); hsSetBtn('hs-dob', 'yuri', n);
+  hsResetFcs();
+  hsShowFcs(data);
+}
+function hsResetFcs() {
+  ['fcs-ran-wrap','fcs-yuri-wrap'].forEach(function (id) { const e = document.getElementById(id); if (e) e.style.display = 'none'; });
+  ['fcs-ran-list','fcs-yuri-list','str-ran-wrap','str-yuri-wrap'].forEach(function (id) { const e = document.getElementById(id); if (e) e.innerHTML = ''; });
+}
 function hsResetDOB() {
-  ['hs-dob-day','hs-dob-month','hs-dob-year','hs-dob-time'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('hs-hour').value = '';
   document.getElementById('hs-dob-error').style.display = 'none';
-  document.getElementById('hs-gen-btn').disabled = false;
-  document.getElementById('hs-gen-btn').textContent = 'Generate';
-  ['fcs-ran-wrap','fcs-yuri-wrap'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display='none'; });
-  ['fcs-ran-list','fcs-yuri-list','str-ran-wrap','str-yuri-wrap'].forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML=''; });
+  document.getElementById('hs-gen').disabled = false;
+  if (hsPicker) { const t = new Date(); hsPicker.set(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+  hsResetFcs();
 }
 
-function hs2HsCopyText() {
-  const meta = document.getElementById('hs-dob-meta');
-  const yr = document.getElementById('hs-r-year');
-  const mo = document.getElementById('hs-r-month');
-  const dy = document.getElementById('hs-r-day');
-  const hr = document.getElementById('hs-r-hour');
-  const numRan = document.getElementById('hs-dob-num-ran');
-  const charRan = document.getElementById('hs-dob-char-ran');
-  const numYuri = document.getElementById('hs-dob-num-yuri');
-  const charYuri = document.getElementById('hs-dob-char-yuri');
-  const text = '2Hs Subportal — Bazi Result\n'
-    + (meta ? meta.textContent.trim() + '\n' : '')
-    + '\nBazi: ' + [yr,mo,dy,hr].map(e => e ? e.textContent.trim() : '').join(' | ')
-    + '\n\nBazi (ii) Ran: ' + (numRan ? numRan.textContent : '') + ' — ' + (charRan ? charRan.textContent : '')
-    + '\nBazi (iii) Yuri: ' + (numYuri ? numYuri.textContent : '') + ' — ' + (charYuri ? charYuri.textContent : '');
-  navigator.clipboard.writeText(text.trim());
+// ── Copy the result: as text, or as a picture (the shared camera) ──
+function hsCopyText() {
+  const T = function (id) { const e = document.getElementById(id); return e ? e.textContent.trim() : ''; };
+  const text = '2Hs Subportal — Bazi Result\n' + T('hs-dob-meta')
+    + '\n\nBazi: ' + ['year','month','day','hour'].map(function (k) { return T('hs-r-' + k); }).join(' | ')
+    + '\n\nBazi (ii) Ran: ' + T('hs-dob-num-ran') + ' — ' + T('hs-dob-char-ran')
+    + '\nBazi (iii) Yuri: ' + T('hs-dob-num-yuri') + ' — ' + T('hs-dob-char-yuri');
+  try { navigator.clipboard.writeText(text.trim()); } catch (e) {}
 }
+function hsCopyImage() { if (window.SPGo && SPGo.screenshot) SPGo.screenshot(); }
+// the camera button asks this page to tidy the copy of the screen before it is photographed
+window.spShotPrepare = function (clone) { clone.querySelectorAll('.hs-noshot').forEach(function (e) { e.remove(); }); };
+window.spShotName = function (screenId) {
+  const p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  return '2Hs-' + (screenId === 'screen-hs-result' && hsLast ? hsLast.y + '-' + p2(hsLast.m) + '-' + p2(hsLast.d) : 'Subportal');
+};
 
-function hs2HsCopyImage() {
-  const resultEl = document.querySelector('#screen-result');
-  if (!resultEl) { hs2HsCopyText(); return; }
-  if (typeof html2canvas !== 'undefined') {
-    html2canvas(resultEl, { backgroundColor: '#000073', scale: 2 }).then(canvas => {
-      const link = document.createElement('a');
-      link.download = '2hs-result.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }).catch(() => hs2HsCopyText());
-  } else {
-    hs2HsCopyText();
-  }
-}
-
-function renderFcsItem(containerId, item, showCheck) {
+// ── 4Cs + Structure rows ──
+function hsFcsRow(containerId, item, showCheck) {
   const el = document.getElementById(containerId);
   if (!el || !item) return;
   el.innerHTML = '';
   if (!item.cn && !item.vn && !item.en) return;
-  const row = document.createElement('div');
-  row.className = 'fcs-row';
-  const emojiBox = document.createElement('div');
-  emojiBox.className = 'fcs-emoji-box';
-  emojiBox.textContent = item.emoji || '';
-  const mrBox = document.createElement('div');
-  mrBox.className = 'fcs-mr-box';
-  if (item.cn) { const d = document.createElement('div'); d.className = 'fcs-cn'; d.textContent = item.cn; mrBox.appendChild(d); }
-  if (item.vn) { const d = document.createElement('div'); d.className = 'fcs-vn'; d.textContent = item.vn + (item.vnAlt ? ' ~ ' + item.vnAlt : ''); mrBox.appendChild(d); }
-  if (item.en) { const d = document.createElement('div'); d.className = 'fcs-en'; d.textContent = item.en; mrBox.appendChild(d); }
-  const checkBox = document.createElement('div');
-  checkBox.className = 'fcs-check-box';
-  if (showCheck && item.check && item.check.trim() !== '') checkBox.textContent = '✓';
-  row.appendChild(emojiBox); row.appendChild(mrBox); row.appendChild(checkBox);
+  const row = document.createElement('div'); row.className = 'fcs-row';
+  const emojiBox = document.createElement('div'); emojiBox.className = 'fcs-emoji-box'; emojiBox.textContent = item.emoji || '';
+  const mr = document.createElement('div'); mr.className = 'fcs-mr-box';
+  const add = function (cls, txt) { const d = document.createElement('div'); d.className = cls; d.textContent = txt; mr.appendChild(d); };
+  if (item.cn) add('fcs-cn', item.cn);
+  if (item.vn) add('fcs-vn', item.vn + (item.vnAlt ? ' ~ ' + item.vnAlt : ''));
+  if (item.en) add('fcs-en', item.en);
+  const check = document.createElement('div'); check.className = 'fcs-check-box';
+  if (showCheck && item.check && String(item.check).trim() !== '') check.textContent = '✓';
+  row.appendChild(emojiBox); row.appendChild(mr); row.appendChild(check);
   el.appendChild(row);
 }
-
-function showFcsResults(data) {
-  if (data.ran4Cs && data.ran4Cs.cn) {
-    renderFcsItem('fcs-ran-list', data.ran4Cs, true);
-    const el = document.getElementById('fcs-ran-wrap'); if(el) el.style.display='block';
-  }
-  if (data.ranStr && data.ranStr.cn) { renderFcsItem('str-ran-wrap', data.ranStr, false); }
-  if (data.yuri4Cs && data.yuri4Cs.cn) {
-    renderFcsItem('fcs-yuri-list', data.yuri4Cs, false);
-    const el = document.getElementById('fcs-yuri-wrap'); if(el) el.style.display='block';
-  }
-  if (data.yuriStr && data.yuriStr.cn) { renderFcsItem('str-yuri-wrap', data.yuriStr, false); }
+function hsShowFcs(data) {
+  if (data.ran4Cs && data.ran4Cs.cn) { hsFcsRow('fcs-ran-list', data.ran4Cs, true); document.getElementById('fcs-ran-wrap').style.display = 'block'; }
+  if (data.ranStr && data.ranStr.cn) hsFcsRow('str-ran-wrap', data.ranStr, false);
+  if (data.yuri4Cs && data.yuri4Cs.cn) { hsFcsRow('fcs-yuri-list', data.yuri4Cs, false); document.getElementById('fcs-yuri-wrap').style.display = 'block'; }
+  if (data.yuriStr && data.yuriStr.cn) hsFcsRow('str-yuri-wrap', data.yuriStr, false);
 }
 
-function hsBuildDirGrid(gridId, baseUrl, orchid, isYuri) {
-  const grid = document.getElementById(gridId);
-  if (!grid || grid.children.length) return;
-  HS_LABELS.forEach((label, i) => {
-    const n = i + 1, c = hsGetColors(n);
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex; flex-direction:column; align-items:center; width:100%;';
-    const el = document.createElement('a');
-    el.className = 'hs-btn';
-    el.style.backgroundColor = c.bg; el.style.color = c.tx;
-    el.href = baseUrl + String(n).padStart(3,'0');
-    el.target = '_blank';
-    el.innerHTML = '<img class="hs-btn-orchid" src="' + orchid + '"><div class="hs-btn-body"><div class="hs-btn-num" style="color:' + c.num + '">No. ' + n + '</div><div class="hs-btn-char">' + label + '</div></div>';
-    const hint = document.createElement('span');
-    hint.className = 'hs-btn-hint'; hint.textContent = 'Tap to open the 2Hs site ↗';
-    wrap.appendChild(el); wrap.appendChild(hint);
-    grid.appendChild(wrap);
+// ── Directory: 100 buttons for each of the two sites ──
+function hsBuildDir(who) {
+  const list = document.getElementById('hs-dir-' + who + '-list');
+  if (!list) return;
+  list.innerHTML = '';
+  HS_LABELS.forEach(function (label, i) {
+    const n = i + 1, c = hsGetColors(n), u = hsSiteUrl(who, n);
+    const item = document.createElement('div'); item.className = 'hs-dir-item';
+    const a = document.createElement('a'); a.className = 'sp-btn hs-btn'; a.target = '_blank'; a.rel = 'noopener';
+    if (u) a.href = u;
+    hsPaint(a, c);
+    const icon = HS_LINKS[who + '-icon'];
+    if (icon) { const im = document.createElement('img'); im.className = 'hs-btn-orchid'; im.alt = ''; im.src = icon; a.appendChild(im); }
+    const body = document.createElement('div'); body.className = 'hs-btn-body';
+    const num = document.createElement('div'); num.className = 'hs-btn-num'; num.style.color = c.num; num.textContent = 'No. ' + n;
+    const ch = document.createElement('div'); ch.className = 'hs-btn-char'; ch.textContent = label;
+    body.appendChild(num); body.appendChild(ch); a.appendChild(body);
+    const hint = document.createElement('span'); hint.className = 'hs-btn-hint'; hint.textContent = 'Tap to open the 2Hs site ↗';
+    item.appendChild(a); item.appendChild(hint); list.appendChild(item);
   });
 }
-
-function hsFilterDir(gridId, val) {
-  const grid = document.getElementById(gridId);
-  const num = parseInt(val);
-  Array.from(grid.children).forEach((wrap, i) => {
-    wrap.style.display = (!val || (i+1) === num) ? 'flex' : 'none';
-  });
+function hsFilterDir(listId, val) {
+  const num = parseInt(val, 10);
+  Array.from(document.getElementById(listId).children).forEach(function (w, i) { w.style.display = (!val || (i + 1) === num) ? 'flex' : 'none'; });
 }
 
-// ============================================================
-// INIT
-// ============================================================
-window.addEventListener('DOMContentLoaded', function() {
-  checkOAuthReturn();
-  hsLoadClients();
-  gasJsonp('action=ping&stat=visits_2hs', function(data) {
-    const el = document.getElementById('hs-visit-count');
-    if (el && data.count !== undefined) el.textContent = data.count.toLocaleString();
-  }, function() {});
+// ── Init ──
+document.addEventListener('click', function(e) {
+  const popup = document.getElementById('logout-popup');
+  const corner = document.getElementById('profile-corner');
+  if (popup && popup.style.display === 'flex' && corner && !popup.contains(e.target) && !corner.contains(e.target)) popup.style.display = 'none';
+  // the logo of the header goes back to the 2Hs home page from the inner screens
+  if (e.target.closest && e.target.closest('.sp-header[data-home] .sp-header-logo')) goTo('screen-hs-home');
 });
-</script>
 
+function hsStart() {
+  hsPicker = SPGo.datePicker({
+    mount: document.getElementById('hs-picker'), label: '📅 Date of birth',
+    yearsBack: new Date().getFullYear() - 1920, yearsAhead: 0
+  });
+  SPGo.splash({ list: 'splashes.txt', key: 'hs_last_splash', splash: 'hs-splash-bg' });   // no fallback on purpose: an empty splashes.txt = solid colour
+  SPGo.footer();
+  SPGo.header();
+  hsLoadTxt().then(hsLoadClients);
+  checkOAuthReturn();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hsStart); else hsStart();
+
+</script>
 </body>
 </html>
