@@ -1,20 +1,14 @@
 {
-  "name": "SPGo 2Hs",
+  "name": "2Hs Subportal",
   "short_name": "2Hs",
+  "description": "Bazi (ii) Ran · Bazi (iii) Yuri",
   "start_url": ".",
-  "display": "browser",
-  "background_color": "#000073",
-  "theme_color": "#000073",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#00004a",
+  "theme_color": "#00004a",
   "icons": [
-    {
-      "src": "https://i.postimg.cc/B6XzZF0y/Ran-Yuri-Logo-glow.png",
-      "sizes": "192x192",
-      "type": "image/png",
-    },
-    {
-      "src": "https://i.postimg.cc/B6XzZF0y/Ran-Yuri-Logo-glow.png",
-      "sizes": "512x512",
-      "type": "image/png",
-    }
+    { "src": "https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
