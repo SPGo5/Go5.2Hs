@@ -86,6 +86,9 @@
 .hs-actions { display: flex; gap: 10px; width: 100%; margin-top: 28px; }
 .hs-actions .sp-btn { flex: 1; padding: 12px 8px; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.08em; }
 .hs-go { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin: 6px 0 14px; }
+.hs-select-hour { width: 100%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin: 0 auto; }
+.hs-zi-choices { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.hs-zi-btn { padding: 14px 8px; font-family: 'Crimson Pro', serif; font-size: 18px; }
 
 /* Bazi pillars */
 .hs-section { font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.15em; color: #fff; text-transform: uppercase; text-align: center; margin: 26px 0 14px; width: 100%; }
@@ -259,28 +262,16 @@
     <div id="hs-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
     <div class="sp-dp">
       <label class="sp-dp-label">🕐 Hour of birth</label>
+      <input type="hidden" id="hs-hour" value="">
       <div class="sp-dp-row">
-        <select id="hs-hour" aria-label="Hour of birth" style="flex:1;">
-          <option value="">Select hour</option>
-          <option value="00:30">00:00 – 01:00 — 🐭 子 (Rat, Tí)</option>
-          <option value="02:00">01:00 – 03:00 — 🐂 丑 (Ox, Sửu)</option>
-          <option value="04:00">03:00 – 05:00 — 🐅 寅 (Tiger, Dần)</option>
-          <option value="06:00">05:00 – 07:00 — 🐇 卯 (Rabbit, Mão)</option>
-          <option value="08:00">07:00 – 09:00 — 🐉 辰 (Dragon, Thìn)</option>
-          <option value="10:00">09:00 – 11:00 — 🐍 巳 (Snake, Tị)</option>
-          <option value="12:00">11:00 – 13:00 — 🐴 午 (Horse, Ngọ)</option>
-          <option value="14:00">13:00 – 15:00 — 🐏 未 (Goat, Mùi)</option>
-          <option value="16:00">15:00 – 17:00 — 🐒 申 (Monkey, Thân)</option>
-          <option value="18:00">17:00 – 19:00 — 🐓 酉 (Rooster, Dậu)</option>
-          <option value="20:00">19:00 – 21:00 — 🐕 戌 (Dog, Tuất)</option>
-          <option value="22:00">21:00 – 23:00 — 🐖 亥 (Pig, Hợi)</option>
-          <option value="23:30">23:00 – 24:00 — 🐭 子 (Rat, Tí)</option>
-        </select>
+        <button class="sp-btn hs-select-hour" id="hs-hour-btn" type="button" onclick="hsHourOpen()">Select Hour</button>
       </div>
+      <div class="sp-note" id="hs-hour-note" style="display:none;"></div>
     </div>
     <button class="sp-btn hs-go" id="hs-gen" type="button" onclick="hsCalculateDOB()">Generate</button>
     <div id="hs-dob-error" class="hs-error">Please choose the hour of birth.</div>
   </div>
+  <div class="sp-pop" id="hs-hour-pop" onclick="if(event.target===this)hsHourClose()"><div class="sp-pop-card light-box"><button class="sp-pop-x" type="button" onclick="hsHourClose()">✕</button><div class="sp-pop-title" id="hs-hour-pop-title">Select hour of birth</div><div id="hs-hour-pop-body"></div></div></div>
   <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
@@ -754,7 +745,7 @@ function hsShowResult(data, v, time) {
   hsPair(document.getElementById('hs-r-day'), data.day, false);
   hsPair(document.getElementById('hs-r-hour'), data.hour, true);
   ['year','month','day','hour'].forEach(function (k) { document.getElementById('hs-v-' + k).textContent = hsToViet(data[k]); });
-  const sel = document.getElementById('hs-hour'), emoji = (sel.options[sel.selectedIndex].text.match(/[\u{1F300}-\u{1F9FF}]/u) || [''])[0];
+  const emoji = hsHourPicked ? hsHourPicked.animal : '';
   document.getElementById('hs-dob-meta').textContent = '📅 ' + HS_MON[v.m - 1] + ' ' + hsOrdinal(v.d) + ', ' + v.y + ' ' + emoji;
   hsLast = { y: v.y, m: v.m, d: v.d };
   const n = parseInt(data.hsNum, 10);
@@ -767,7 +758,7 @@ function hsResetFcs() {
   ['fcs-ran-list','fcs-yuri-list','str-ran-wrap','str-yuri-wrap'].forEach(function (id) { const e = document.getElementById(id); if (e) e.innerHTML = ''; });
 }
 function hsResetDOB() {
-  document.getElementById('hs-hour').value = '';
+  hsHourSet(null);
   document.getElementById('hs-dob-error').style.display = 'none';
   document.getElementById('hs-gen').disabled = false;
   if (hsPicker) { const t = new Date(); hsPicker.set(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
@@ -863,6 +854,51 @@ function hsStart() {
   checkOAuthReturn();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hsStart); else hsStart();
+
+
+// ── Hour of birth: "Select Hour" button -> pop-up with the 12 shared hour buttons (SPGo.hourButton, design in spgo-core.css) ──
+// value sent to the calculator = a time inside the hour (the old dropdown values)
+const HS_HOUR_VALUE = { '丑':'02:00','寅':'04:00','卯':'06:00','辰':'08:00','巳':'10:00','午':'12:00','未':'14:00','申':'16:00','酉':'18:00','戌':'20:00','亥':'22:00' };
+let hsHourRows = null, hsHourPicked = null;
+function hsHourClose() { document.getElementById('hs-hour-pop').style.display = 'none'; }
+function hsHourSet(p) {            // p = {value, row, time, animal} or null
+  hsHourPicked = p;
+  document.getElementById('hs-hour').value = p ? p.value : '';
+  const note = document.getElementById('hs-hour-note');
+  if (!p) { note.style.display = 'none'; note.textContent = ''; return; }
+  const r = p.row; note.textContent = p.animal + ' ' + r[0] + ' \u00B7 ' + r[4] + (r[5] ? ' \u00B7 ' + r[5] : '') + ' \u00B7 ' + p.time;
+  note.style.display = 'block';
+  document.getElementById('hs-dob-error').style.display = 'none';
+}
+function hsHourPick(row) {
+  if (row[0] === '\u5B50') { hsHourZi(row); return; }      // 子: early (00:00-01:00) or late (23:00-24:00), two separate choices
+  hsHourSet({ value: HS_HOUR_VALUE[row[0]], row: row, time: row[1], animal: row[3] });
+  hsHourClose();
+}
+function hsHourZi(row) {
+  const body = document.getElementById('hs-hour-pop-body'); body.textContent = '';
+  document.getElementById('hs-hour-pop-title').textContent = '\u5B50 \u00B7 choose the part of the hour';
+  const wrap = document.createElement('div'); wrap.className = 'hs-zi-choices';
+  [['Late 子 · 23:00 – 24:00', '23:30', '23:00 – 24:00'], ['Early 子 · 00:00 – 01:00', '00:30', '00:00 – 01:00']].forEach(function (c) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sp-btn hs-zi-btn'; b.textContent = c[0];
+    b.onclick = function () { hsHourSet({ value: c[1], row: row, time: c[2], animal: row[3] }); hsHourClose(); };
+    wrap.appendChild(b);
+  });
+  const back = document.createElement('button'); back.type = 'button'; back.className = 'sp-btn hs-zi-btn'; back.textContent = '\u2039 Back'; back.onclick = hsHourOpen;
+  wrap.appendChild(back); body.appendChild(wrap);
+}
+function hsHourOpen() {
+  const pop = document.getElementById('hs-hour-pop');
+  const draw = function (rows) {
+    hsHourRows = rows;
+    const body = document.getElementById('hs-hour-pop-body'); body.textContent = '';
+    document.getElementById('hs-hour-pop-title').textContent = 'Select hour of birth';
+    const grid = document.createElement('div'); grid.className = 'sp-hour-grid compact';
+    rows.forEach(function (r) { const b = SPGo.hourButton(r); b.onclick = function () { hsHourPick(r); }; grid.appendChild(b); });
+    body.appendChild(grid); pop.style.display = 'flex';
+  };
+  if (hsHourRows) draw(hsHourRows); else SPGo.hourList().then(draw);
+}
 
 </script>
 </body>
