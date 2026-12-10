@@ -403,8 +403,11 @@ function goTo(screenId, _fromPopState) {
     try { history.pushState({ spgoScreen: screenId }, '', location.pathname + location.hash); } catch(e) {}
   }
 }
-window.addEventListener('popstate', function(e) { goTo((e.state && e.state.spgoScreen) || 'screen-hs-home', true); });
-try { history.replaceState({ spgoScreen: 'screen-hs-home' }, '', location.pathname + location.hash); } catch(e) {}
+window.addEventListener('popstate', function(e) { if (e.state && e.state.spgoGuard) return; goTo((e.state && e.state.spgoScreen) || 'screen-hs-home', true); });
+// Back-button floor: launched on its own -> the 2Hs home is the last back destination; launched inside SPGo -> back may return to SPGo (shared system, spgo-extras.js)
+if (!(window.SPGo && SPGo.homeGuard && SPGo.homeGuard({ home: 'screen-hs-home' }))) {
+  try { history.replaceState({ spgoScreen: 'screen-hs-home' }, '', location.pathname + location.hash); } catch(e) {}
+}
 
 // ── JSONP helper (main backend, GAS_URL comes from spgo-core.js) ──
 function gasJsonp(params, onSuccess, onError, timeoutMs) {
@@ -571,7 +574,12 @@ function hsFsEnter() {
   const e = document.documentElement;
   try { const p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(function () {}); } catch (x) {}
 }
-function hsEnter() { hsFsEnter(); goTo('screen-hs-home'); }
+function hsEnter() {
+  hsFsEnter();
+  // the splash / login entry is REPLACED by home (not stacked), so back from home never shows the splash again
+  renderScreen('screen-hs-home');
+  try { history.replaceState({ spgoScreen: 'screen-hs-home' }, '', location.pathname + location.hash); } catch(e) {}
+}
 
 // ================================================================
 // TXT FILES next to this page: links.txt (addresses + pictures) and app-header.txt (name / logo / sub)
