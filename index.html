@@ -61,11 +61,11 @@
 
 #screen-hs-login { background: linear-gradient(180deg, #000073 0%, #00004a 100%); justify-content: center; padding: 40px 24px; text-align: center; }
 .hs-wrap { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
-.hs-icon { width: 70px; height: 70px; object-fit: contain; margin: 0 0 18px; }
-.hs-label { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.45); display: block; margin-bottom: 8px; width: 100%; }
-.hs-note { font-family: 'Crimson Pro', serif; font-size: 14px; font-style: italic; color: rgba(255,255,255,0.45); margin: 0 0 14px; width: 100%; }
+.hs-icon { width: 70px; height: 70px; object-fit: contain; }
+.hs-label { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.45); display: block; width: 100%; }
+.hs-note { font-family: 'Crimson Pro', serif; font-size: 14px; font-style: italic; color: rgba(255,255,255,0.45); margin: 0; width: 100%; }
 .hs-warn { font-family: 'Crimson Pro', serif; font-size: 15px; line-height: 1.4; color: var(--color-warning); text-align: center; margin: 4px 0 20px; width: 100%; }
-.hs-error { font-family: 'Crimson Pro', serif; font-size: 15px; color: #ff8a80; text-align: center; display: none; margin: 0 0 12px; width: 100%; }
+.hs-error { font-family: 'Crimson Pro', serif; font-size: 15px; color: #ff8a80; text-align: center; display: none; margin: 0; width: 100%; }
 .han { font-family: var(--font-han); }
 
 /* ID code + filter fields (same look as the shared date-picker fields) */
@@ -85,22 +85,22 @@
 .hs-small-btn { padding: 12px 22px; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; }
 .hs-actions { display: flex; gap: 10px; width: 100%; margin-top: 28px; }
 .hs-actions .sp-btn { flex: 1; padding: 12px 8px; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.08em; }
-.hs-go { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin: 6px 0 14px; }
+.hs-go { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin: 0; }
 .hs-select-hour { width: 100%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin: 0 auto; }
 .hs-zi-choices { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .hs-zi-btn { padding: 14px 8px; font-family: 'Crimson Pro', serif; font-size: 18px; }
 
 /* Bazi pillars */
-.hs-section { font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.15em; color: #fff; text-transform: uppercase; text-align: center; margin: 26px 0 14px; width: 100%; }
-.hs-meta { font-family: 'Crimson Pro', serif; font-size: 15px; color: rgba(255,255,255,0.55); text-align: center; margin-bottom: 6px; }
-.hs-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; width: 100%; }
+.hs-section { font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.15em; color: #fff; text-transform: uppercase; text-align: center; margin: 0; width: 100%; }
+.hs-meta { font-family: 'Crimson Pro', serif; font-size: 15px; color: rgba(255,255,255,0.55); text-align: center; }
+.hs-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
 .hs-pillar { padding: 6px 2px 4px; text-align: center; }   /* information, not a button: no box, no border, no shade */
 .hs-pillar-k { font-family: 'Crimson Pro', serif; font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
 .hs-pillar-c { font-family: var(--font-han); font-size: 30px; line-height: 1.05; margin-bottom: 8px; }
 .hs-pillar-v { font-family: 'Crimson Pro', serif; font-size: 13px; font-style: italic; color: var(--color-gloss-hv); }
 
 /* 4Cs + Structure rows */
-.fcs-wrap { width: 100%; margin-top: 18px; }
+.fcs-wrap { width: 100%; }
 .fcs-section-label { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.15em; color: #ffffff; text-transform: uppercase; text-align: center; margin: 14px 0 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
 .fcs-container { border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px; background: rgba(255,255,255,0.05); }
 .fcs-row { display: flex; align-items: stretch; border-bottom: 1px solid rgba(255,255,255,0.06); }
@@ -201,6 +201,7 @@
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="hsToSuperPortal()">‹<span class="back-btn-label">Super Portal</span></button></div>
   <div class="sp-header" data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
+  <div class="sp-blocks">
   <div class="cards" style="max-width:420px;">
     <div class="card card-screen" onclick="goTo('screen-hs-quick')">
       <div class="card-icon">⚡</div>
@@ -218,6 +219,7 @@
       <div class="card-arrow">›</div>
     </div>
   </div>
+  </div>
   <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
@@ -227,12 +229,14 @@
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-home')">‹<span class="back-btn-label">2Hs Subportal</span></button></div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
-  <div class="hs-wrap">
+  <div class="hs-wrap sp-blocks">
     <img class="hs-icon" data-img="quick-icon" alt="">
+    <div class="sp-block">
     <span class="hs-label">Enter your ID code</span>
     <input type="text" id="hs-id-input" class="hs-input hs-input--id" placeholder="TYPE HERE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="hsFindByID()" onkeydown="if(event.key==='Enter'||event.key==='Go'){this.blur();hsFindByID();}">
     <div id="hs-id-none" class="hs-error">✕ ID CODE NOT FOUND</div>
-    <div id="hs-id-result" style="display:none; flex-direction:column; align-items:center; width:100%;">
+    </div>
+    <div id="hs-id-result" class="sp-block" style="display:none; flex-direction:column; align-items:center; width:100%;">
       <div class="hs-warn">⚠️ Accessing any of the 100 2Hs sites — except No. 3 (free demo) — requires a prior subscription.</div>
     <a id="hs-id-btn-ran" class="sp-btn hs-btn" target="_blank" rel="noopener">
       <img class="hs-btn-orchid" data-img="ran-icon" alt="">
@@ -256,7 +260,7 @@
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-home')">‹<span class="back-btn-label">2Hs Subportal</span></button></div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
-  <div class="hs-wrap">
+  <div class="hs-wrap sp-blocks">
     <img class="hs-icon" data-img="find-icon" alt="">
     <div class="hs-note">Use your Gregorian (solar) date — do not use the lunar calendar.</div>
     <div id="hs-picker" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
@@ -268,8 +272,10 @@
       </div>
       <div class="sp-note" id="hs-hour-note" style="display:none;"></div>
     </div>
+    <div class="sp-block">
     <button class="sp-btn hs-go" id="hs-gen" type="button" onclick="hsCalculateDOB()">Generate</button>
     <div id="hs-dob-error" class="hs-error">Please choose the hour of birth.</div>
+    </div>
   </div>
   <div class="sp-pop sp-pop-clear" id="hs-hour-pop" onclick="if(event.target===this)hsHourClose()"><div class="sp-pop-card"><button class="sp-pop-x" type="button" onclick="hsHourClose()">✕</button><div class="sp-pop-title" id="hs-hour-pop-title">Select hour of birth</div><div id="hs-hour-pop-body"></div></div></div>
   <div class="sp-footer" data-stat="visits_2hs"></div>
@@ -281,9 +287,10 @@
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-find')">‹<span class="back-btn-label">Find Your 2Hs</span></button></div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
-  <div class="hs-wrap" style="max-width:520px;">
+  <div class="hs-wrap sp-blocks" style="max-width:520px;">
     <img class="hs-icon" data-img="quick-icon" alt="">
     <div class="hs-meta" id="hs-dob-meta"></div>
+    <div class="sp-block">
     <div class="hs-section">Your Bazi</div>
     <div class="hs-pillars">
       <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">年</span> Year</div><div class="hs-pillar-c" id="hs-r-year"></div><div class="hs-pillar-v" id="hs-v-year"></div></div>
@@ -291,8 +298,11 @@
       <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">日</span> Day</div><div class="hs-pillar-c" id="hs-r-day"></div><div class="hs-pillar-v" id="hs-v-day"></div></div>
       <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">時</span> Hour</div><div class="hs-pillar-c" id="hs-r-hour"></div><div class="hs-pillar-v" id="hs-v-hour"></div></div>
     </div>
+    </div>
+    <div class="sp-block">
     <div class="hs-section">Your 2Hs ↓</div>
     <div class="hs-warn">⚠️ Accessing any of the 100 2Hs sites — except No. 3 (free demo) — requires a prior subscription.</div>
+    </div>
     <a id="hs-dob-btn-ran" class="sp-btn hs-btn" target="_blank" rel="noopener">
       <img class="hs-btn-orchid" data-img="ran-icon" alt="">
       <div class="hs-btn-body"><div class="hs-btn-num" id="hs-dob-num-ran"></div><div class="hs-btn-char" id="hs-dob-char-ran"></div></div>
@@ -319,7 +329,7 @@
       <button class="sp-btn" type="button" onclick="hsCopyImage()">Copy Result 📷</button>
       <button class="sp-btn" type="button" onclick="hsCopyText()">Copy Result 📄</button>
     </div>
-    <button class="sp-btn hs-small-btn hs-noshot" type="button" onclick="hsResetDOB(); goTo('screen-hs-find')" style="margin-top:16px;">↺ Start over</button>
+    <button class="sp-btn hs-small-btn hs-noshot" type="button" onclick="hsResetDOB(); goTo('screen-hs-find')">↺ Start over</button>
   </div>
   <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
@@ -330,7 +340,7 @@
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-home')">‹<span class="back-btn-label">2Hs Subportal</span></button></div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
-  <div class="hs-wrap">
+  <div class="hs-wrap sp-blocks">
     <img class="hs-icon" data-img="quick-icon" alt="">
     <div class="hs-warn">⚠️ Accessing any of the 100 2Hs sites — except No. 3 (free demo) — requires a prior subscription.</div>
     <div class="cards" style="max-width:420px;">
@@ -355,7 +365,7 @@
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-dir')">‹<span class="back-btn-label">Directory</span></button></div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
-  <div class="hs-wrap">
+  <div class="hs-wrap sp-blocks">
     <input type="number" inputmode="numeric" min="1" max="100" class="hs-input hs-input--filter" placeholder="Filter by number…" oninput="hsFilterDir('hs-dir-ran-list', this.value)">
     <div id="hs-dir-ran-list" class="hs-dir-list"></div>
   </div>
@@ -368,7 +378,7 @@
   <div class="sp-page-bg-dim"></div>
   <div class="inner-header"><button class="back-btn" type="button" onclick="goTo('screen-hs-dir')">‹<span class="back-btn-label">Directory</span></button></div>
   <div class="sp-header" data-home data-header="app-header.txt" data-name="2Hs Subportal" data-logo="https://i.postimg.cc/T1dbxVg1/Ran-Yuri-portal-logo-glow-CBFFC0.png" data-sub="Bazi (ii) Ran · Bazi (iii) Yuri"></div>
-  <div class="hs-wrap">
+  <div class="hs-wrap sp-blocks">
     <input type="number" inputmode="numeric" min="1" max="100" class="hs-input hs-input--filter" placeholder="Filter by number…" oninput="hsFilterDir('hs-dir-yuri-list', this.value)">
     <div id="hs-dir-yuri-list" class="hs-dir-list"></div>
   </div>
