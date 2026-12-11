@@ -66,7 +66,7 @@
 .hs-label { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.45); display: block; width: 100%; }
 .hs-note { font-family: 'Crimson Pro', serif; font-size: 14px; font-style: italic; color: rgba(255,255,255,0.45); margin: 0; width: 100%; }
 .hs-warn { font-family: 'Crimson Pro', serif; font-size: 15px; line-height: 1.4; color: var(--color-warning); text-align: center; margin: 4px 0 20px; width: 100%; }
-.hs-error { font-family: 'Crimson Pro', serif; font-size: 15px; color: #ff8a80; text-align: center; display: none; margin: 0; width: 100%; }
+.hs-error { text-align: center; display: none; margin: 0; width: 100%; }   /* look = .sp-status */
 .han { font-family: var(--font-han); }
 
 /* ID code + filter fields (same look as the shared date-picker fields) */
@@ -81,7 +81,7 @@
 .hs-btn-body { display: flex; flex-direction: column; gap: 4px; }
 .hs-btn-num { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; }
 .hs-btn-char { font-family: var(--font-han); font-size: 24px; font-weight: 400; }
-.hs-btn-hint { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); text-align: center; margin: 8px 0 16px; }
+.hs-btn-hint { display: block; margin: 8px 0 16px; }   /* look = .sp-hint */
 .hs-btn-hint--tight { margin-bottom: 8px; }
 .hs-small-btn { padding: 12px 22px; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; }
 .hs-actions { display: flex; gap: 10px; width: 100%; margin-top: 28px; }
@@ -143,8 +143,8 @@
       </label>
     </div>
     <div id="ppu-step2" style="display:none; width:100%; flex-direction:column; align-items:center; gap:12px;">
-      <div style="font-family:'Crimson Pro',serif; font-size:12px; color:rgba(255,255,255,0.6); text-align:center;">Drag to reposition · Pinch or scroll to zoom</div>
-      <div style="font-family:'Crimson Pro',serif; font-size:11px; color:rgba(204,255,0,0.6); text-align:center; font-style:italic; margin-top:-6px;">Tap the circle to pick a different photo</div>
+      <div class="sp-hint" style="margin:0;">Drag to reposition · Pinch or scroll to zoom</div>
+      <div class="sp-hint" style="margin:-6px 0 0;">Tap the circle to pick a different photo</div>
       <div id="ppu-crop-wrap" style="position:relative; width:260px; height:260px; border-radius:50%; overflow:hidden; border:3px solid rgba(204,255,0,0.8); cursor:grab; touch-action:none; flex-shrink:0;" ondblclick="document.getElementById('ppu-file-input').click()">
         <img id="ppu-img" style="position:absolute; transform-origin:top left;" draggable="false">
       </div>
@@ -172,7 +172,7 @@
     <span style="font-size:20px;">👤</span>
     <span style="font-family:'Cinzel',serif;font-size:14px;color:white;">Access as guest</span>
   </div>
-  <div id="login-error-hs" style="color:#ff8a80;font-size:13px;margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
+  <div id="login-error-hs" class="sp-status" style="margin-top:16px;display:none;max-width:320px;text-align:center;"></div>
   <div class="sp-footer" data-stat="visits_2hs"></div>
 </div>
 
@@ -235,7 +235,7 @@
     <div class="sp-block">
     <span class="hs-label">Enter your ID code</span>
     <input type="text" id="hs-id-input" class="hs-input hs-input--id" placeholder="TYPE HERE" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="hsFindByID()" onkeydown="if(event.key==='Enter'||event.key==='Go'){this.blur();hsFindByID();}">
-    <div id="hs-id-none" class="hs-error">✕ ID CODE NOT FOUND</div>
+    <div id="hs-id-none" class="hs-error sp-status">✕ ID CODE NOT FOUND</div>
     </div>
     <div id="hs-id-result" class="sp-block" style="display:none; flex-direction:column; align-items:center; width:100%;">
       <div class="hs-warn">⚠️ Accessing any of the 100 2Hs sites — except No. 3 (free demo) — requires a prior subscription.</div>
@@ -243,12 +243,12 @@
       <img class="hs-btn-orchid" data-img="ran-icon" alt="">
       <div class="hs-btn-body"><div class="hs-btn-num" id="hs-id-num-ran"></div><div class="hs-btn-char" id="hs-id-char-ran"></div></div>
     </a>
-    <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
+    <span class="sp-hint hs-btn-hint">Tap to open the 2Hs site ↗</span>
     <a id="hs-id-btn-yuri" class="sp-btn hs-btn" target="_blank" rel="noopener">
       <img class="hs-btn-orchid" data-img="yuri-icon" alt="">
       <div class="hs-btn-body"><div class="hs-btn-num" id="hs-id-num-yuri"></div><div class="hs-btn-char" id="hs-id-char-yuri"></div></div>
     </a>
-    <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
+    <span class="sp-hint hs-btn-hint">Tap to open the 2Hs site ↗</span>
       <button class="sp-btn hs-small-btn" type="button" onclick="hsResetID()">↺ Start over</button>
     </div>
   </div>
@@ -275,7 +275,7 @@
     </div>
     <div class="sp-block">
     <button class="sp-btn hs-go" id="hs-gen" type="button" onclick="hsCalculateDOB()">Generate</button>
-    <div id="hs-dob-error" class="hs-error">Please choose the hour of birth.</div>
+    <div id="hs-dob-error" class="hs-error sp-status">Please choose the hour of birth.</div>
     </div>
   </div>
   <div class="sp-pop sp-pop-clear" id="hs-hour-pop" onclick="if(event.target===this)hsHourClose()"><div class="sp-pop-card"><button class="sp-pop-x" type="button" onclick="hsHourClose()">✕</button><div class="sp-pop-title" id="hs-hour-pop-title">Select hour of birth</div><div id="hs-hour-pop-body"></div></div></div>
@@ -308,7 +308,7 @@
       <img class="hs-btn-orchid" data-img="ran-icon" alt="">
       <div class="hs-btn-body"><div class="hs-btn-num" id="hs-dob-num-ran"></div><div class="hs-btn-char" id="hs-dob-char-ran"></div></div>
     </a>
-    <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
+    <span class="sp-hint hs-btn-hint">Tap to open the 2Hs site ↗</span>
     <div id="fcs-ran-wrap" class="fcs-wrap" style="display:none;">
       <div class="fcs-section-label">4Cs — Bazi (ii) Ran</div>
       <div id="fcs-ran-list" class="fcs-container"></div>
@@ -319,7 +319,7 @@
       <img class="hs-btn-orchid" data-img="yuri-icon" alt="">
       <div class="hs-btn-body"><div class="hs-btn-num" id="hs-dob-num-yuri"></div><div class="hs-btn-char" id="hs-dob-char-yuri"></div></div>
     </a>
-    <span class="hs-btn-hint">Tap to open the 2Hs site ↗</span>
+    <span class="sp-hint hs-btn-hint">Tap to open the 2Hs site ↗</span>
     <div id="fcs-yuri-wrap" class="fcs-wrap" style="display:none;">
       <div class="fcs-section-label">4Cs — Bazi (iii) Yuri</div>
       <div id="fcs-yuri-list" class="fcs-container"></div>
@@ -838,7 +838,7 @@ function hsBuildDir(who) {
     const num = document.createElement('div'); num.className = 'hs-btn-num'; num.style.color = c.num; num.textContent = 'No. ' + n;
     const ch = document.createElement('div'); ch.className = 'hs-btn-char'; ch.textContent = label;
     body.appendChild(num); body.appendChild(ch); a.appendChild(body);
-    const hint = document.createElement('span'); hint.className = 'hs-btn-hint'; hint.textContent = 'Tap to open the 2Hs site ↗';
+    const hint = document.createElement('span'); hint.className = 'sp-hint hs-btn-hint'; hint.textContent = 'Tap to open the 2Hs site ↗';
     item.appendChild(a); item.appendChild(hint); list.appendChild(item);
   });
 }
