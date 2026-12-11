@@ -699,8 +699,16 @@ function hsJsonp(base, params, onOk, onFail, ms) {
   s.src = base + '?' + params + '&callback=' + cb;
 }
 
+// New unified SPGo backend first (GAS_URL, action=...). If it is not deployed yet / has no such action / is not set up, use the old web app.
+function hsBackend(action, oldBase, params, onOk, onFail, ms) {
+  hsJsonp(GAS_URL, 'action=' + action + (params ? '&' + params : ''), function (d) {
+    const bad = !d || (d.error && /^(Unknown action|map_sheet|calculation_error)/.test(d.error));
+    if (bad) hsJsonp(oldBase, params || '', onOk, onFail, ms); else onOk(d);
+  }, function () { hsJsonp(oldBase, params || '', onOk, onFail, ms); }, ms);
+}
+
 function hsLoadClients() {
-  return fetch(HS_ID_SCRIPT).then(function (r) { return r.json(); }).then(function (data) {
+  return new Promise(function (res, rej) { hsBackend('twohsMap', HS_ID_SCRIPT, '', res, rej, 15000); }).then(function (data) {
     hsClientGroups = data.clientGroups || data;
     hsBuildDir('ran'); hsBuildDir('yuri');
   }).catch(function () { hsBuildDir('ran'); hsBuildDir('yuri'); });
@@ -734,7 +742,7 @@ function hsCalculateDOB(_retry) {
   if (!time) { errEl.textContent = 'Please choose the hour of birth.'; errEl.style.display = 'block'; return; }
   errEl.style.display = 'none'; btn.disabled = true; hsBusyShow('Calculating');
   const fail = function (msg) { hsBusyHide(); btn.disabled = false; errEl.textContent = msg; errEl.style.display = 'block'; };
-  hsJsonp(HS_BAZI_SCRIPT, 'day=' + v.d + '&month=' + v.m + '&year=' + v.y + '&time=' + encodeURIComponent(time), function (data) {
+  hsBackend('twohsFind', HS_BAZI_SCRIPT, 'day=' + v.d + '&month=' + v.m + '&year=' + v.y + '&time=' + encodeURIComponent(time), function (data) {
     if (data.error === 'busy') { hsBusyShow('Retrying'); setTimeout(function () { hsCalculateDOB(true); }, 2000); return; }
     if (data.error) { fail('Error. Try again.'); return; }
     hsShowResult(data, v, time);
