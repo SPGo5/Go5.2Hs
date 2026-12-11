@@ -26,7 +26,7 @@
   - splashes.txt   : splash picture pool, one DIRECT image link per line. EMPTY = a solid colour background (no picture).
   - links.txt      : the web addresses and the pictures used on the pages (Super Portal, the two 2Hs sites, the four icons).
                      A line that is empty hides that picture. A line that is missing uses the built-in address.
-  - Backend: two Apps Script web apps (HS_ID_SCRIPT = ID code lookup + directory, HS_BAZI_SCRIPT = date of birth → Bazi + 2Hs number).
+  - Backend: the SPGo Apps Script only (action twohsMap = ID code directory, action twohsFind = date of birth → Bazi + 2Hs number).
   - Google sign-in redirect address = this page's address → add  https://spgo5.github.io/Go5.2Hs/index.html  to
     "Authorized redirect URIs" in Google Cloud Console.
   - Visit counter uses Stats sheet key "visits_2hs" (already in use).
@@ -634,8 +634,6 @@ function hsToSuperPortal() { if (HS_LINKS['super-portal']) location.href = HS_LI
 // ================================================================
 // 2Hs MODULE
 // ================================================================
-const HS_BAZI_SCRIPT = "https://script.google.com/macros/s/AKfycbwKMhasSWopAOY2iTTeEzdmpxpXuRw9JsJynkPumHbgukPEwmUtYD8Sp-0JNLA_QPj_Jg/exec";
-const HS_ID_SCRIPT = "https://script.google.com/macros/s/AKfycbwpObh1qbXLW9HYKV2BmqHp5-gVPbA5afxuntzj5gjQMbBZoTvZSoEQSAte74PUB8Kw/exec";
 
 const HS_STEM_LIST = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
 const HS_LABELS = (function () { const a = []; HS_STEM_LIST.forEach(function (x) { HS_STEM_LIST.forEach(function (y) { a.push(x + ' ' + y); }); }); return a; })();   // 100 combinations: 甲 甲 … 癸 癸
@@ -699,16 +697,13 @@ function hsJsonp(base, params, onOk, onFail, ms) {
   s.src = base + '?' + params + '&callback=' + cb;
 }
 
-// New unified SPGo backend first (GAS_URL, action=...). If it is not deployed yet / has no such action / is not set up, use the old web app.
-function hsBackend(action, oldBase, params, onOk, onFail, ms) {
-  hsJsonp(GAS_URL, 'action=' + action + (params ? '&' + params : ''), function (d) {
-    const bad = !d || (d.error && /^(Unknown action|map_sheet|calculation_error)/.test(d.error));
-    if (bad) hsJsonp(oldBase, params || '', onOk, onFail, ms); else onOk(d);
-  }, function () { hsJsonp(oldBase, params || '', onOk, onFail, ms); }, ms);
+// Both 2Hs calls go to the one SPGo Apps Script (GAS_URL, action=twohsMap / twohsFind)
+function hsBackend(action, params, onOk, onFail, ms) {
+  hsJsonp(GAS_URL, 'action=' + action + (params ? '&' + params : ''), onOk, onFail, ms);
 }
 
 function hsLoadClients() {
-  return new Promise(function (res, rej) { hsBackend('twohsMap', HS_ID_SCRIPT, '', res, rej, 15000); }).then(function (data) {
+  return new Promise(function (res, rej) { hsBackend('twohsMap', '', res, rej, 15000); }).then(function (data) {
     hsClientGroups = data.clientGroups || data;
     hsBuildDir('ran'); hsBuildDir('yuri');
   }).catch(function () { hsBuildDir('ran'); hsBuildDir('yuri'); });
@@ -742,7 +737,7 @@ function hsCalculateDOB(_retry) {
   if (!time) { errEl.textContent = 'Please choose the hour of birth.'; errEl.style.display = 'block'; return; }
   errEl.style.display = 'none'; btn.disabled = true; hsBusyShow('Calculating');
   const fail = function (msg) { hsBusyHide(); btn.disabled = false; errEl.textContent = msg; errEl.style.display = 'block'; };
-  hsBackend('twohsFind', HS_BAZI_SCRIPT, 'day=' + v.d + '&month=' + v.m + '&year=' + v.y + '&time=' + encodeURIComponent(time), function (data) {
+  hsBackend('twohsFind', 'day=' + v.d + '&month=' + v.m + '&year=' + v.y + '&time=' + encodeURIComponent(time), function (data) {
     if (data.error === 'busy') { hsBusyShow('Retrying'); setTimeout(function () { hsCalculateDOB(true); }, 2000); return; }
     if (data.error) { fail('Error. Try again.'); return; }
     hsShowResult(data, v, time);
