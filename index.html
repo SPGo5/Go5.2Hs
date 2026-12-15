@@ -64,7 +64,7 @@
 .hs-wrap { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
 .hs-icon { width: 70px; height: 70px; object-fit: contain; }
 .hs-label { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.45); display: block; width: 100%; }
-.hs-note { font-family: 'Crimson Pro', serif; font-size: 14px; font-style: italic; color: rgba(255,255,255,0.45); margin: 0; width: 100%; }
+.hs-note { font-family: 'Crimson Pro', serif; font-size: 14px; font-style: normal; color: rgba(255,255,255,0.45); margin: 0; width: 100%; }
 .hs-warn { margin: 4px 0 20px; width: 100%; }   /* used together with sp-hint sp-warn */
 .hs-error { text-align: center; display: none; margin: 0; width: 100%; }   /* look = .sp-status */
 .han { font-family: var(--font-han); }
@@ -98,7 +98,7 @@
 .hs-pillar { padding: 6px 2px 4px; text-align: center; }   /* information, not a button: no box, no border, no shade */
 .hs-pillar-k { font-family: 'Crimson Pro', serif; font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
 .hs-pillar-c { font-family: var(--font-han); font-size: 30px; line-height: 1.05; margin-bottom: 8px; }
-.hs-pillar-v { font-family: 'Crimson Pro', serif; font-size: 13px; font-style: italic; color: var(--color-gloss-hv); }
+.hs-pillar-v { font-family: 'Crimson Pro', serif; font-size: 13px; font-style: normal; color: var(--color-gloss-hv); }
 
 /* 4Cs + Structure rows */
 .fcs-wrap { width: 100%; }
@@ -154,7 +154,7 @@
       </div>
       <button id="ppu-fit-btn" onclick="ppuFitObject()" style="width:100%; padding:10px; background:rgba(204,255,0,0.12); border:1px solid rgba(204,255,0,0.5); color:#ccff00; border-radius:8px; font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.1em; cursor:pointer;">⊡ Fit object inside circle</button>
       <button onclick="ppuUpload()" id="ppu-upload-btn" style="width:100%; padding:14px; background:#00BFFF; color:#000073; font-family:'Cinzel',serif; font-size:13px; font-weight:700; border:none; border-radius:10px; cursor:pointer; letter-spacing:0.1em;">Save & Upload</button>
-      <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style:italic; text-align:center; min-height:20px;"></div>
+      <div id="ppu-status" style="font-family:'Crimson Pro',serif; font-size:13px; color:rgba(255,255,255,0.7); font-style: normal; text-align:center; min-height:20px;"></div>
     </div>
     <button onclick="closePpuModal()" style="background:none; border:none; color:rgba(255,255,255,0.4); font-family:'Cinzel',serif; font-size:11px; cursor:pointer; letter-spacing:0.1em;">✕ Cancel</button>
   </div>
@@ -594,7 +594,6 @@ const HS_LINKS = {
   'quick-icon':   'https://i.postimg.cc/hvw4ZmWx/MOTH-orchid-WHITE-web-email.png',
   'find-icon':    'https://i.postimg.cc/5tVbTphW/MOTH-orchid-pink-web-email.png'
 };
-const HS_HEAD = { name: '', logo: '', sub: '' };
 function hsReadTxt(file) {
   return fetch(file, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
 }
@@ -611,20 +610,11 @@ function hsApplyImages() {
     const u = HS_LINKS[img.getAttribute('data-img')];
     if (u) { img.src = u; img.style.display = ''; } else { img.removeAttribute('src'); img.style.display = 'none'; }
   });
-  document.querySelectorAll('img[data-logo]').forEach(function (img) {
-    if (HS_HEAD.logo) { img.src = HS_HEAD.logo; img.style.display = ''; } else { img.removeAttribute('src'); img.style.display = 'none'; }
-  });
-  document.querySelectorAll('[data-brand-name]').forEach(function (e) { if (HS_HEAD.name) e.textContent = HS_HEAD.name; });
-  document.querySelectorAll('[data-brand-sub]').forEach(function (e) { if (HS_HEAD.sub) e.textContent = HS_HEAD.sub; e.style.display = e.textContent ? '' : 'none'; });
+  // name / logo / sub-line of the splash and of the headers: ONE source = SPGo.header() (Header_App.txt). Nothing here touches them.
 }
 function hsLoadTxt() {
-  const hd = document.querySelector('.sp-header');
-  HS_HEAD.name = hd ? hd.getAttribute('data-name') || '' : '';
-  HS_HEAD.logo = hd ? hd.getAttribute('data-logo') || '' : '';
-  HS_HEAD.sub  = hd ? hd.getAttribute('data-sub') || '' : '';
-  return Promise.all([hsReadTxt('links.txt'), hsReadTxt('Header_App.txt').then(function (x) { return x || hsReadTxt('app-header.txt'); })]).then(function (r) {
-    hsParseTxt(r[0], function (k, v) { if (k in HS_LINKS) HS_LINKS[k] = v; });
-    hsParseTxt(r[1], function (k, v) { if (k === 'name' || k === 'logo' || k === 'sub') HS_HEAD[k] = v; });
+  return hsReadTxt('links.txt').then(function (lk) {
+    hsParseTxt(lk, function (k, v) { if (k in HS_LINKS) HS_LINKS[k] = v; });
     hsApplyImages();
   });
 }
