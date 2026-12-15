@@ -1,14 +1,9 @@
-# Splash pool for 2Hs: one DIRECT image link per line (# = note). One is picked at random each time the app opens.
-# Fill in your links below. While there is NO link here, the splash (and the background behind every page) is a solid dark-blue colour.
-https://i.postimg.cc/7Znx3wLc/K2A003381N000000001PAB-cropped.png
-# 清程志道眉香萬年　冊　旭日梅花。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
-https://i.postimg.cc/mDdR0ks9/DT8794-ming-chuan-ma-shou-zhen-Ma-Shouzhen-(Chinese-1548-1604)-lan-shi-tu-zhou-1572.jpg 
-# 明　傳 馬守真 Ma Shouzhen (Chinese, 1548–1604)　蘭石圖　軸 1572。MET
-https://i.postimg.cc/8k0N47w6/K2A000564N000000000PAB-ming-lu-zhi-hua-liu-hua-xiao-jing-zhou.png
-# 明陸治畫榴花小景　軸。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
-https://i.postimg.cc/qRm09qTS/K2A001070N000000000PAL-ming-lu-zhi-hua-xian-pu-zhang-chun-juan-stitched-cropped2.png
-# 明陸治畫仙圃長春　卷。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
-https://i.postimg.cc/sxvyyzj0/K2A001486N000000000PAP-song-qian-xuan-zhong-xiao-tu-juan-stitched-cropped.png
-# 宋錢選忠孝圖　卷。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
-https://i.postimg.cc/fTSZrMgr/K2A002244N000000000PAA-ming-lu-zhi-jin-pu-ming-chun-zhou.png
-# 明陸治錦圃鳴春　軸。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
+# Splash pool for 2Hs: one line per picture →  DIRECT image link | credit text (credit is optional, shown centre-bottom while that picture is on)
+# One is picked at random each time the app opens.
+# While there is NO link here, the splash (and the background behind every page) is a solid dark-blue colour.
+https://i.postimg.cc/7Znx3wLc/K2A003381N000000001PAB-cropped.png | 清程志道眉香萬年　冊　旭日梅花。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
+https://i.postimg.cc/mDdR0ks9/DT8794-ming-chuan-ma-shou-zhen-Ma-Shouzhen-(Chinese-1548-1604)-lan-shi-tu-zhou-1572.jpg | 明　傳 馬守真 Ma Shouzhen (Chinese, 1548–1604)　蘭石圖　軸 1572。MET
+https://i.postimg.cc/8k0N47w6/K2A000564N000000000PAB-ming-lu-zhi-hua-liu-hua-xiao-jing-zhou.png | 明陸治畫榴花小景　軸。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
+https://i.postimg.cc/qRm09qTS/K2A001070N000000000PAL-ming-lu-zhi-hua-xian-pu-zhang-chun-juan-stitched-cropped2.png | 明陸治畫仙圃長春　卷。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
+https://i.postimg.cc/sxvyyzj0/K2A001486N000000000PAP-song-qian-xuan-zhong-xiao-tu-juan-stitched-cropped.png | 宋錢選忠孝圖　卷。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
+https://i.postimg.cc/fTSZrMgr/K2A002244N000000000PAA-ming-lu-zhi-jin-pu-ming-chun-zhou.png | 明陸治錦圃鳴春　軸。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw
