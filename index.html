@@ -594,7 +594,6 @@ const HS_LINKS = {
   'quick-icon':   'https://i.postimg.cc/hvw4ZmWx/MOTH-orchid-WHITE-web-email.png',
   'find-icon':    'https://i.postimg.cc/5tVbTphW/MOTH-orchid-pink-web-email.png'
 };
-const HS_HEAD = { name: '', logo: '', sub: '' };
 function hsReadTxt(file) {
   return fetch(file, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; });
 }
@@ -611,20 +610,11 @@ function hsApplyImages() {
     const u = HS_LINKS[img.getAttribute('data-img')];
     if (u) { img.src = u; img.style.display = ''; } else { img.removeAttribute('src'); img.style.display = 'none'; }
   });
-  document.querySelectorAll('img[data-logo]').forEach(function (img) {
-    if (HS_HEAD.logo) { img.src = HS_HEAD.logo; img.style.display = ''; } else { img.removeAttribute('src'); img.style.display = 'none'; }
-  });
-  document.querySelectorAll('[data-brand-name]').forEach(function (e) { if (HS_HEAD.name) e.textContent = HS_HEAD.name; });
-  document.querySelectorAll('[data-brand-sub]').forEach(function (e) { if (HS_HEAD.sub) e.textContent = HS_HEAD.sub; e.style.display = e.textContent ? '' : 'none'; });
+  // name / logo / sub-line of the splash and of the headers: ONE source = SPGo.header() (Header_App.txt). Nothing here touches them.
 }
 function hsLoadTxt() {
-  const hd = document.querySelector('.sp-header');
-  HS_HEAD.name = hd ? hd.getAttribute('data-name') || '' : '';
-  HS_HEAD.logo = hd ? hd.getAttribute('data-logo') || '' : '';
-  HS_HEAD.sub  = hd ? hd.getAttribute('data-sub') || '' : '';
-  return Promise.all([hsReadTxt('links.txt'), hsReadTxt('Header_App.txt').then(function (x) { return x || hsReadTxt('app-header.txt'); })]).then(function (r) {
-    hsParseTxt(r[0], function (k, v) { if (k in HS_LINKS) HS_LINKS[k] = v; });
-    hsParseTxt(r[1], function (k, v) { if (k === 'name' || k === 'logo' || k === 'sub') HS_HEAD[k] = v; });
+  return hsReadTxt('links.txt').then(function (lk) {
+    hsParseTxt(lk, function (k, v) { if (k in HS_LINKS) HS_LINKS[k] = v; });
     hsApplyImages();
   });
 }
