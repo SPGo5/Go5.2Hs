@@ -94,11 +94,6 @@
 /* Bazi pillars */
 .hs-section { font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.15em; color: #fff; text-transform: uppercase; text-align: center; margin: 0; width: 100%; }
 .hs-meta { font-family: 'Crimson Pro', serif; font-size: 15px; color: rgba(255,255,255,0.55); text-align: center; }
-.hs-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
-.hs-pillar { padding: 6px 2px 4px; text-align: center; }   /* information, not a button: no box, no border, no shade */
-.hs-pillar-k { font-family: 'Crimson Pro', serif; font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
-.hs-pillar-c { font-family: var(--font-han); font-size: 30px; line-height: 1.05; margin-bottom: 8px; }
-.hs-pillar-v { font-family: 'Crimson Pro', serif; font-size: 13px; font-style: normal; color: var(--color-gloss-hv); }
 
 /* 4Cs + Structure rows */
 .fcs-wrap { width: 100%; }
@@ -291,12 +286,7 @@
     <div class="hs-meta" id="hs-dob-meta"></div>
     <div class="sp-block">
     <div class="hs-section">Your Bazi</div>
-    <div class="hs-pillars">
-      <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">年</span> Year</div><div class="hs-pillar-c" id="hs-r-year"></div><div class="hs-pillar-v" id="hs-v-year"></div></div>
-      <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">月</span> Month</div><div class="hs-pillar-c" id="hs-r-month"></div><div class="hs-pillar-v" id="hs-v-month"></div></div>
-      <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">日</span> Day</div><div class="hs-pillar-c" id="hs-r-day"></div><div class="hs-pillar-v" id="hs-v-day"></div></div>
-      <div class="hs-pillar"><div class="hs-pillar-k"><span class="han">時</span> Hour</div><div class="hs-pillar-c" id="hs-r-hour"></div><div class="hs-pillar-v" id="hs-v-hour"></div></div>
-    </div>
+    <div id="hs-pillars"></div>
     </div>
     <div class="sp-block">
     <div class="hs-section">Your 2Hs ↓</div>
@@ -742,11 +732,12 @@ function hsPair(el, t, big) {
   else el.textContent = t;
 }
 function hsShowResult(data, v, time) {
-  hsPair(document.getElementById('hs-r-year'), data.year, true);
-  hsPair(document.getElementById('hs-r-month'), data.month, false);
-  hsPair(document.getElementById('hs-r-day'), data.day, false);
-  hsPair(document.getElementById('hs-r-hour'), data.hour, true);
-  ['year','month','day','hour'].forEach(function (k) { document.getElementById('hs-v-' + k).textContent = hsToViet(data[k]); });
+  const pill = SPGo.pillars({ hour: data.hour, day: data.day, month: data.month, year: data.year, capHan: true, gloss: function (txt) {
+    const w = document.createElement('div'), c = document.createElement('div'), vv = document.createElement('div');
+    w.className = 'han-gloss'; c.className = 'han sp-han'; hsPair(c, txt, txt === data.year || txt === data.hour); vv.className = 'han-gloss-hv'; vv.textContent = hsToViet(txt);
+    w.appendChild(c); w.appendChild(vv); return w; } });
+  pill.setAttribute('data-bazi', ['hour','day','month','year'].map(function (k) { return data[k]; }).join(' | '));
+  const hsBox = document.getElementById('hs-pillars'); hsBox.innerHTML = ''; hsBox.appendChild(pill);
   const emoji = hsHourPicked ? hsHourPicked.animal : '';
   document.getElementById('hs-dob-meta').textContent = '📅 ' + HS_MON[v.m - 1] + ' ' + hsOrdinal(v.d) + ', ' + v.y + ' ' + emoji;
   hsLast = { y: v.y, m: v.m, d: v.d };
@@ -771,7 +762,7 @@ function hsResetDOB() {
 function hsCopyText() {
   const T = function (id) { const e = document.getElementById(id); return e ? e.textContent.trim() : ''; };
   const text = '2Hs Subportal — Bazi Result\n' + T('hs-dob-meta')
-    + '\n\nBazi: ' + ['year','month','day','hour'].map(function (k) { return T('hs-r-' + k); }).join(' | ')
+    + '\n\nBazi: ' + (document.querySelector('#hs-pillars [data-bazi]') || { getAttribute: function () { return ''; } }).getAttribute('data-bazi')
     + '\n\nBazi (ii) Ran: ' + T('hs-dob-num-ran') + ' — ' + T('hs-dob-char-ran')
     + '\nBazi (iii) Yuri: ' + T('hs-dob-num-yuri') + ' — ' + T('hs-dob-char-yuri');
   try { navigator.clipboard.writeText(text.trim()); } catch (e) {}
