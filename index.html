@@ -86,8 +86,7 @@
 .hs-small-btn { padding: 12px 22px; font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.12em; }
 .hs-actions { display: flex; gap: 10px; width: 100%; margin-top: 28px; }
 .hs-actions .sp-btn { flex: 1; padding: 12px 8px; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.08em; }
-.hs-go { width: 66%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin: 0; }
-.hs-select-hour { width: 100%; max-width: 277px; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin: 0 auto; }
+.hs-select-hour { flex: 1; min-width: 0; padding: 14px 0; font-family: 'IM Fell English', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.1em; margin: 0 auto; }
 .hs-zi-choices { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .hs-zi-btn { padding: 14px 8px; font-family: 'Crimson Pro', serif; font-size: 18px; }
 
@@ -263,11 +262,11 @@
       <input type="hidden" id="hs-hour" value="">
       <div class="sp-dp-row">
         <button class="sp-btn hs-select-hour" id="hs-hour-btn" type="button" onclick="hsHourOpen()">Select Hour</button>
+        <button class="sp-dp-go" id="hs-gen" type="button" aria-label="Generate" onclick="hsCalculateDOB()"><span>🔍</span></button>   <!-- the shared 🔍 icon button replaces the Generate button -->
       </div>
       <div class="sp-note" id="hs-hour-note" style="display:none;"></div>
     </div>
     <div class="sp-block">
-    <button class="sp-btn hs-go" id="hs-gen" type="button" onclick="hsCalculateDOB()">Generate</button>
     <div id="hs-dob-error" class="hs-error sp-status">Please choose the hour of birth.</div>
     </div>
   </div>
